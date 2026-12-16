@@ -122,6 +122,7 @@
               "title": { "type": "string" },
               "content": { "type": "string" },
               "pinned": { "type": "boolean" },
+              "projectId": { "type": "string" },
               "createdAt": { "type": "number" },
               "updatedAt": { "type": "number" },
               "sample": { "type": "boolean" }

@@ -323,10 +323,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
           <input id="memoTitle" type="text" placeholder="标题（可选），如：服务器账号、常用命令">
           <textarea id="memoText" rows="3" style="margin-top:8px" placeholder="备忘内容（必填），如：录入规则、操作步骤、密码提示…（Ctrl + Enter 快速保存）"></textarea>
           <div class="form-row" style="margin-top:10px">
+            <select id="memoProject" title="挂到项目" class="grow"><option value="">不挂项目</option></select>
             <button class="btn btn-primary" id="memoSubmit" type="submit">保存</button>
             <button class="btn btn-ghost" id="memoCancel" type="button" hidden>取消编辑</button>
-            <span class="memo-hint">📌 置顶的备忘会排在最前面</span>
           </div>
+          <div style="margin-top:6px"><span class="memo-hint">📌 置顶的备忘会排在最前面 · 挂到项目后会在项目卡上显示</span></div>
         </form>
       </div>
       <div id="memoList" class="note-grid"></div>
@@ -393,7 +394,7 @@ function normalize(d){var o=defaults();d=d||{};['todos','notes','projects','memo
   o.todos.forEach(function(t){t.id=t.id||uid();t.due=t.due||today();t.priority=ORD[t.priority]!=null?t.priority:'mid';t.postponed=t.postponed||0;t.updatedAt=t.updatedAt||Date.now();t.createdAt=t.createdAt||Date.now();t.doneAt=t.done?t.doneAt||null:null;t.sample=!!t.sample;t.projectId=t.projectId||''});
   o.notes.forEach(function(n){n.id=n.id||uid();n.tags=Array.isArray(n.tags)?n.tags:[];n.updatedAt=n.updatedAt||Date.now();n.createdAt=n.createdAt||Date.now();n.sample=!!n.sample});
   o.projects.forEach(function(p){p.id=p.id||uid();['name','stage','next','blocker'].forEach(function(k){p[k]=(p[k]||'').trim()});if(!p.name)p.name='未命名项目';p.updatedAt=p.updatedAt||Date.now();p.createdAt=p.createdAt||Date.now();p.sample=!!p.sample});
-  o.memos.forEach(function(m){m.id=m.id||uid();m.title=(m.title||'').trim();m.text=(m.text||'').trim();m.pinned=!!m.pinned;m.updatedAt=m.updatedAt||Date.now();m.createdAt=m.createdAt||Date.now();m.sample=!!m.sample});
+  o.memos.forEach(function(m){m.id=m.id||uid();m.title=(m.title||'').trim();m.text=(m.text||'').trim();m.pinned=!!m.pinned;m.projectId=m.projectId||'';m.updatedAt=m.updatedAt||Date.now();m.createdAt=m.createdAt||Date.now();m.sample=!!m.sample});
   return o}
 function loadDb(){try{var raw=localStorage.getItem(LS);if(!raw)return null;return normalize(JSON.parse(raw))}catch(e){return null}}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(db))}catch(e){toast('本地保存失败：浏览器存储不可用')}}
@@ -419,8 +420,8 @@ function seedSample(){
     {id:'n1',text:'周报自动化：把磁盘检查日志汇总成表格，每周一自动发送。',tags:['自动化','运维'],sample:true,createdAt:now-3600000,updatedAt:now-3600000},
     {id:'n2',text:'产品灵感：给工作台加一个「今日焦点」模式，只看逾期和卡点。',tags:['产品','灵感'],sample:true,createdAt:now-7200000,updatedAt:now-7200000}];
   d.memos=[
-    {id:'m1',title:'服务器维护窗口',text:'每周四 22:00-24:00 例行重启，提前保存工作内容。',pinned:true,sample:true,createdAt:now-1800000,updatedAt:now-1800000},
-    {id:'m2',title:'',text:'报销截止：每月 25 日前提交当月发票，逾期顺延到下月。',pinned:false,sample:true,createdAt:now-5400000,updatedAt:now-5400000}];
+    {id:'m1',title:'服务器维护窗口',text:'每周四 22:00-24:00 例行重启，提前保存工作内容。',pinned:true,projectId:'p1',sample:true,createdAt:now-1800000,updatedAt:now-1800000},
+    {id:'m2',title:'',text:'报销截止：每月 25 日前提交当月发票，逾期顺延到下月。',pinned:false,projectId:'',sample:true,createdAt:now-5400000,updatedAt:now-5400000}];
   return d;
 }
 
@@ -450,12 +451,12 @@ function findRec(t,id){var arr=t==='todos'?db.todos:t==='notes'?db.notes:t==='me
 function toServerTodo(t){return{localId:t.id,rid:t.rid||undefined,title:t.title||'',priority:t.priority,due:t.due,done:!!t.done,doneAt:Number(t.doneAt||0),projectId:t.projectId||'',postponed:Number(t.postponed||0),createdAt:Number(t.createdAt||Date.now()),updatedAt:Number(t.updatedAt||Date.now()),sample:!!t.sample}}
 function toServerNote(n){return{localId:n.id,rid:n.rid||undefined,content:n.text||'',tags:(n.tags||[]).join(' '),createdAt:Number(n.createdAt||Date.now()),updatedAt:Number(n.updatedAt||Date.now()),sample:!!n.sample}}
 function toServerProject(p){return{localId:p.id,rid:p.rid||undefined,name:p.name||'',stage:p.stage||'',next:p.next||'',blocker:p.blocker||'',createdAt:Number(p.createdAt||Date.now()),updatedAt:Number(p.updatedAt||Date.now()),sample:!!p.sample}}
-function toServerMemo(m){return{localId:m.id,rid:m.rid||undefined,title:m.title||'',content:m.text||'',pinned:!!m.pinned,createdAt:Number(m.createdAt||Date.now()),updatedAt:Number(m.updatedAt||Date.now()),sample:!!m.sample}}
+function toServerMemo(m){return{localId:m.id,rid:m.rid||undefined,title:m.title||'',content:m.text||'',pinned:!!m.pinned,projectId:m.projectId||'',createdAt:Number(m.createdAt||Date.now()),updatedAt:Number(m.updatedAt||Date.now()),sample:!!m.sample}}
 var TOSERVER={todos:toServerTodo,notes:toServerNote,projects:toServerProject,memos:toServerMemo};
 function fromServerTodo(r){return{id:r.localId,rid:r.rid||'',title:r.title||'',priority:P2K[r.priority]||'mid',due:(r.due||'').slice(0,10)||today(),done:!!r.done,doneAt:r.doneAt||null,projectId:r.projectId||'',postponed:r.postponed||0,createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
 function fromServerNote(r){return{id:r.localId,rid:r.rid||'',text:r.content||'',tags:(r.tags||'').trim()?r.tags.trim().split(/\s+/):[],createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
 function fromServerProject(r){return{id:r.localId,rid:r.rid||'',name:(r.name||'').trim()||'未命名项目',stage:(r.stage||'').trim(),next:(r.next||'').trim(),blocker:(r.blocker||'').trim(),createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
-function fromServerMemo(r){return{id:r.localId,rid:r.rid||'',title:(r.title||'').trim(),text:(r.content||'').trim(),pinned:!!r.pinned,createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
+function fromServerMemo(r){return{id:r.localId,rid:r.rid||'',title:(r.title||'').trim(),text:(r.content||'').trim(),pinned:!!r.pinned,projectId:r.projectId||'',createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
 var FROMSERVER={todos:fromServerTodo,notes:fromServerNote,projects:fromServerProject,memos:fromServerMemo};
 
 function dedupeOps(q){
@@ -616,23 +617,29 @@ function renderProjects(){
     var linked=db.todos.filter(function(t){return t.projectId===p.id});
     var done=linked.filter(function(t){return t.done}).length;
     var pct=linked.length?Math.round(done/linked.length*100):0;
+    var memoN=db.memos.filter(function(m){return m.projectId===p.id}).length;
     return '<div class="card project-card'+(p.blocker?' stuck':'')+'">'+
       '<div class="proj-head"><h3>'+escapeHtml(p.name)+'<'+'/h3><span class="stage-chip">'+escapeHtml(p.stage||'未设置阶段')+'<'+'/span>'+(p.blocker?'<span class="stuck-chip">⚠ 卡点<'+'/span>':'')+'<'+'/div>'+
       '<div class="proj-line"><span class="lab">下一步<'+'/span>'+escapeHtml(p.next||'—')+'<'+'/div>'+
       (p.blocker?'<div class="proj-line blocker"><span class="lab">卡点<'+'/span>'+escapeHtml(p.blocker)+' <button class="op-btn" data-act="unblock" data-id="'+p.id+'" type="button">解除卡点<'+'/button><'+'/div>':'')+
-      '<div class="prog-wrap"><div class="prog"><i style="width:'+pct+'%"><'+'/i><'+'/div><span class="prog-text">关联待办 '+done+'/'+linked.length+' 完成 · '+pct+'%<'+'/span><'+'/div>'+
+      '<div class="prog-wrap"><div class="prog"><i style="width:'+pct+'%"><'+'/i><'+'/div><span class="prog-text">关联待办 '+done+'/'+linked.length+' 完成 · '+pct+'%'+(memoN?' · 📝 '+memoN+' 条备忘':'')+'<'+'/span><'+'/div>'+
       '<div class="proj-ops"><div class="quick-add"><input type="text" class="quick-input" data-id="'+p.id+'" placeholder="快速添加该项目的待办（回车）"><button class="btn btn-ghost" data-act="quick-add" data-id="'+p.id+'" type="button">＋任务<'+'/button><'+'/div>'+
       '<div class="opset"><button class="op-btn" data-act="edit-project" data-id="'+p.id+'" type="button">编辑<'+'/button><button class="op-btn del" data-act="del-project" data-id="'+p.id+'" type="button">删除<'+'/button><'+'/div><'+'/div>'+
       '<'+'/div>';
   }).join(''):emptyBox('还没有项目，创建一个开始跟进 📁'));
 }
 function renderMemos(){
+  var sel=$('#memoProject'),cur=sel.value;
+  sel.innerHTML=safeEscapeHtml('<option value="">不挂项目<'+'/option>'+db.projects.map(function(p){return '<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'<'+'/option>'}).join(''));
+  sel.value=db.projects.some(function(p){return p.id===cur})?cur:'';
   var sorted=db.memos.slice().sort(function(a,b){return (!!b.pinned-!!a.pinned)||(b.updatedAt-a.updatedAt)});
   $('#memoList').innerHTML=safeEscapeHtml(sorted.length?sorted.map(function(m){
+    var p=m.projectId?projectOf(m.projectId):null;
     return '<div class="note-card memo-card'+(m.pinned?' pinned':'')+'">'+
       '<div class="memo-head">'+(m.title?'<h3>'+escapeHtml(m.title)+'<'+'/h3>':'')+(m.pinned?'<span class="pin-chip">📌 置顶<'+'/span>':'')+
       '<div class="memo-ops"><button class="op-btn" data-act="pin-memo" data-id="'+m.id+'" type="button">'+(m.pinned?'取消置顶':'置顶')+'<'+'/button><'+'/div><'+'/div>'+
       '<div class="note-text">'+escapeHtml(m.text).replace(/\n/g,'<br>')+'<'+'/div>'+
+      (p?'<div class="note-tags"><span class="mini-chip proj-chip">📁 '+escapeHtml(p.name)+'<'+'/span><'+'/div>':'')+
       '<div class="note-foot"><span class="mini-time">'+fmtTime(m.updatedAt)+'<'+'/span>'+
       '<button class="op-btn" data-act="edit-memo" data-id="'+m.id+'" type="button">编辑<'+'/button>'+
       '<button class="op-btn del" data-act="del-memo" data-id="'+m.id+'" type="button">删除<'+'/button><'+'/div><'+'/div>';
@@ -741,8 +748,8 @@ function delNote(id){
   db.notes=db.notes.filter(function(x){return x.id!==id});
   save();queuePush();toast('已删除');
 }
-function addMemo(title,text,pinned){
-  var rec={id:uid(),title:title||'',text:text,pinned:!!pinned,createdAt:Date.now(),updatedAt:Date.now()};
+function addMemo(title,text,pinned,pid){
+  var rec={id:uid(),title:title||'',text:text,pinned:!!pinned,projectId:pid||'',createdAt:Date.now(),updatedAt:Date.now()};
   db.memos.push(rec);opQueue.push({t:'memos',kind:'up',id:rec.id,at:0});
   save();queuePush();return rec;
 }
@@ -764,6 +771,7 @@ function startEditMemo(id){
   var m=db.memos.find(function(x){return x.id===id});if(!m)return;
   state.editingMemo=id;
   $('#memoTitle').value=m.title;$('#memoText').value=m.text;
+  var sel=$('#memoProject');sel.value=db.projects.some(function(p){return p.id===m.projectId})?m.projectId:'';
   $('#memoFormTitle').textContent='编辑备忘';$('#memoSubmit').textContent='保存修改';$('#memoCancel').hidden=false;
   switchView('memo');
   $('#memoText').scrollIntoView({behavior:'smooth',block:'center'});
@@ -779,6 +787,7 @@ function delProject(id){
   if(p.rid)opQueue.push({t:'projects',kind:'del',rid:p.rid,at:0});
   db.projects=db.projects.filter(function(x){return x.id!==id});
   db.todos.forEach(function(t){if(t.projectId===id){t.projectId='';touch(t);opQueue.push({t:'todos',kind:'up',id:t.id,at:0})}});
+  db.memos.forEach(function(m){if(m.projectId===id){m.projectId='';touch(m);opQueue.push({t:'memos',kind:'up',id:m.id,at:0})}});
   if(state.editingProject===id)cancelEditProject();
   save();queuePush();toast('项目已删除');
 }
@@ -920,12 +929,13 @@ $('#memoForm').addEventListener('submit',function(e){
   e.preventDefault();
   var text=$('#memoText').value.trim();if(!text){toast('备忘内容不能为空');return}
   var btn=$('#memoSubmit');btn.disabled=true;setTimeout(function(){btn.disabled=false},400);
-  var title=$('#memoTitle').value.trim();
+  var title=$('#memoTitle').value.trim(),pid=$('#memoProject').value;
+  if(!db.projects.some(function(p){return p.id===pid}))pid='';
   if(state.editingMemo){
     var m=db.memos.find(function(x){return x.id===state.editingMemo});
-    if(m){m.title=title;m.text=text;touch(m);opQueue.push({t:'memos',kind:'up',id:m.id,at:0});toast('备忘已更新')}
+    if(m){m.title=title;m.text=text;m.projectId=pid;touch(m);opQueue.push({t:'memos',kind:'up',id:m.id,at:0});toast('备忘已更新')}
   }else{
-    addMemo(title,text,false);toast('已记下 📝');
+    addMemo(title,text,false,pid);toast('已记下 📝');
   }
   cancelEditMemo();save();queuePush();
 });

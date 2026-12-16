@@ -90,6 +90,7 @@ function rowToMemo(r) {
     title: s(r["标题"]),
     content: s(r["内容"]),
     pinned: !!r["置顶"],
+    projectId: s(r["所属项目"]),
     createdAt: num(r["创建时间"]),
     updatedAt: num(r["更新时间"]),
     sample: !!r["示例"]
@@ -139,6 +140,7 @@ function memoProps(u) {
     "标题": { text: clip(u.title, 200) || " " },
     "内容": { text: clip(u.content, 2000) || " " },
     "置顶": { checkbox: !!u.pinned },
+    "所属项目": { text: clip(u.projectId, 100) || " " },
     "本地ID": { text: clip(u.localId, 100) || " " },
     "创建时间": { number: num(u.createdAt) },
     "更新时间": { number: num(u.updatedAt) },
