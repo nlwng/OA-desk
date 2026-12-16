@@ -117,12 +117,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
 /* ---------- 备忘录 ---------- */
 .memo-hint{font-size:12px;color:#94a3b8}
 #memoText{margin-top:8px}
-.memo-card{border-left:4px solid var(--line)}
-.memo-card.pinned{border-left-color:var(--teal-500);background:linear-gradient(180deg,var(--teal-50),#fff 60%)}
-.memo-head{display:flex;align-items:center;gap:8px}
-.memo-head h3{font-size:15px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memoline{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
+.memoline.pinned{border-color:#99f6e4;border-left:4px solid var(--teal-500);background:linear-gradient(180deg,var(--teal-50),#fff 55%)}
+.memo-main{flex:1;min-width:0}
+.memo-line-title{font-weight:600;word-break:break-all}
+.memo-line-text{font-size:13px;color:#475569;word-break:break-all;margin-top:2px}
 .pin-chip{font-size:11px;color:var(--teal-700);background:var(--teal-100);border-radius:99px;padding:1px 9px;flex:none}
-.memo-ops{display:flex;gap:6px;flex:none}
 /* ---------- 项目 ---------- */
 .proj-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .proj-form .full{grid-column:1/-1}
@@ -330,7 +330,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
           <div style="margin-top:6px"><span class="memo-hint">📌 置顶的备忘会排在最前面 · 挂到项目后会在项目卡上显示</span></div>
         </form>
       </div>
-      <div id="memoList" class="note-grid"></div>
+      <div id="memoList"></div>
     </section>
 
     <!-- 每周复盘 -->
@@ -635,14 +635,18 @@ function renderMemos(){
   var sorted=db.memos.slice().sort(function(a,b){return (!!b.pinned-!!a.pinned)||(b.updatedAt-a.updatedAt)});
   $('#memoList').innerHTML=safeEscapeHtml(sorted.length?sorted.map(function(m){
     var p=m.projectId?projectOf(m.projectId):null;
-    return '<div class="note-card memo-card'+(m.pinned?' pinned':'')+'">'+
-      '<div class="memo-head">'+(m.title?'<h3>'+escapeHtml(m.title)+'<'+'/h3>':'')+(m.pinned?'<span class="pin-chip">📌 置顶<'+'/span>':'')+
-      '<div class="memo-ops"><button class="op-btn" data-act="pin-memo" data-id="'+m.id+'" type="button">'+(m.pinned?'取消置顶':'置顶')+'<'+'/button><'+'/div><'+'/div>'+
-      '<div class="note-text">'+escapeHtml(m.text).replace(/\n/g,'<br>')+'<'+'/div>'+
-      (p?'<div class="note-tags"><span class="mini-chip proj-chip">📁 '+escapeHtml(p.name)+'<'+'/span><'+'/div>':'')+
-      '<div class="note-foot"><span class="mini-time">'+fmtTime(m.updatedAt)+'<'+'/span>'+
+    return '<div class="memoline'+(m.pinned?' pinned':'')+'">'+
+      '<div class="memo-main">'+
+      (m.title?'<div class="memo-line-title">'+escapeHtml(m.title)+'<'+'/div>':'')+
+      '<div class="memo-line-text">'+escapeHtml(m.text).replace(/\n/g,'<br>')+'<'+'/div>'+
+      '<div class="todo-meta">'+(m.pinned?'<span class="pin-chip">📌 置顶<'+'/span>':'')+
+      (p?'<span class="mini-chip proj-chip">📁 '+escapeHtml(p.name)+'<'+'/span>':'')+
+      '<span class="mini-time">'+fmtTime(m.updatedAt)+'<'+'/span>'+
+      '<'+'/div><'+'/div><div class="todo-ops">'+
+      '<button class="op-btn" data-act="pin-memo" data-id="'+m.id+'" type="button">'+(m.pinned?'取消置顶':'置顶')+'<'+'/button>'+
       '<button class="op-btn" data-act="edit-memo" data-id="'+m.id+'" type="button">编辑<'+'/button>'+
-      '<button class="op-btn del" data-act="del-memo" data-id="'+m.id+'" type="button">删除<'+'/button><'+'/div><'+'/div>';
+      '<button class="op-btn del" data-act="del-memo" data-id="'+m.id+'" type="button">删除<'+'/button>'+
+      '<'+'/div><'+'/div>';
   }).join(''):emptyBox('还没有备忘，随手记一条吧 📝'));
 }
 function donutSVG(parts,centerSub){
