@@ -167,6 +167,26 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
 .hint.ok{color:#15803d}
 .empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:30px 16px;text-align:center;color:#94a3b8;font-size:13px;background:#fff}
 .foot-tip{font-size:12px;color:#94a3b8;text-align:center;margin:22px 0 6px}
+/* ---------- 看板 ---------- */
+.board-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.board-stats .stat-card{position:relative;width:100%;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
+.board-stats .stat-card:hover{border-color:var(--teal-500);transform:translateY(-2px)}
+.board-stats .stat-card .go{position:absolute;right:14px;top:16px;font-size:12px;color:#94a3b8}
+.board-stats .stat-card:hover .go{color:var(--teal-700)}
+.board-stats .stat-num,.board-stats .stat-lab,.board-stats .stat-sub{display:block}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+.stat-sub .bad{color:var(--red);font-weight:700}
+.sum-row{display:flex;align-items:center;gap:14px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff;flex-wrap:wrap;min-height:48px;width:100%;font-size:14px}
+button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
+.sum-row:not(.plain):hover{border-color:var(--teal-500);background:var(--teal-50)}
+.sum-row.plain{background:#f8fafc}
+.sum-name{flex:2;min-width:170px;display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}
+.sum-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sum-prog{display:block;flex:3;min-width:150px}
+.sum-prog .prog{display:block}
+.sum-num{flex:none;font-size:13px;color:#475569;font-variant-numeric:tabular-nums}
+.sum-num .bad{color:var(--red)}
+.board-hint{font-size:12px;color:#94a3b8;margin:-6px 2px 10px}
 /* toast */
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);background:#0f172a;color:#fff;border-radius:10px;padding:10px 18px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:99;max-width:86vw}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -191,6 +211,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
   .op-btn{min-height:40px;padding:6px 14px}
   .note-grid{grid-template-columns:1fr}
   .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .board-stats{grid-template-columns:repeat(2,1fr)}
+  .sum-prog{order:3;min-width:100%}
   .review-grid{grid-template-columns:1fr}
   .proj-form{grid-template-columns:1fr}
   .mobile-nav{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:50;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
@@ -209,7 +231,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
 <div class="app">
   <aside class="sidebar">
     <div class="brand"><span class="logo">✓</span>个人办公工作台</div>
-    <button class="nav-btn active" data-view="todo">📌 今天待办<span class="badge" id="navTodoBadge" hidden>0</span></button>
+    <button class="nav-btn active" data-view="board">🧭 看板总览</button>
+    <button class="nav-btn" data-view="todo">📌 今天待办<span class="badge" id="navTodoBadge" hidden>0</span></button>
     <button class="nav-btn" data-view="note">💡 灵感速记</button>
     <button class="nav-btn" data-view="project">📁 项目跟进</button>
     <button class="nav-btn" data-view="review">📊 每周复盘</button>
@@ -251,8 +274,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
 
     <div id="focusBar" class="focus calm"></div>
 
+    <!-- 看板 -->
+    <section id="view-board">
+      <div class="board-stats" id="boardStats"></div>
+      <div class="card">
+        <h2>📁 项目任务汇总</h2>
+        <div class="board-hint">所有项目的任务完成情况 · 点击项目行直达项目跟进</div>
+        <div id="boardProj"></div>
+      </div>
+    </section>
+
     <!-- 今天待办 -->
-    <section id="view-todo">
+    <section id="view-todo" hidden>
       <div class="card">
         <h2 class="card-title" id="todoFormTitle">新增待办</h2>
         <form id="todoForm" class="form-row">
@@ -338,10 +371,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
 </div>
 
 <nav class="mobile-nav">
-  <button data-view="todo" class="active"><span class="mi">📌</span>今天待办</button>
-  <button data-view="note"><span class="mi">💡</span>灵感速记</button>
-  <button data-view="project"><span class="mi">📁</span>项目跟进</button>
-  <button data-view="review"><span class="mi">📊</span>每周复盘</button>
+  <button data-view="board" class="active"><span class="mi">🧭</span>看板</button>
+  <button data-view="todo"><span class="mi">📌</span>待办</button>
+  <button data-view="note"><span class="mi">💡</span>灵感</button>
+  <button data-view="project"><span class="mi">📁</span>项目</button>
+  <button data-view="review"><span class="mi">📊</span>复盘</button>
   <button data-view="knowledge"><span class="mi">📚</span>知识库</button>
 </nav>
 
@@ -376,18 +410,19 @@ var K2P={high:'高',mid:'中',low:'低'};
 /* ================= 数据层（localStorage） ================= */
 var LS='oaDeskDataV1';
 var db=null;
-var state={view:'todo',noteFilter:'',editingProject:'',editingTodo:''};
-function defaults(){return{todos:[],notes:[],projects:[],meta:{sampleCleared:false}}}
-function normalize(d){var o=defaults();d=d||{};['todos','notes','projects'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k]});
+var state={view:'board',noteFilter:'',editingProject:'',editingTodo:''};
+function defaults(){return{todos:[],notes:[],projects:[],docs:[],meta:{sampleCleared:false}}}
+function normalize(d){var o=defaults();d=d||{};['todos','notes','projects','docs'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k]});
   o.meta=Object.assign(o.meta,d.meta||{});
   o.todos.forEach(function(t){t.id=t.id||uid();t.due=t.due||today();t.priority=ORD[t.priority]!=null?t.priority:'mid';t.postponed=t.postponed||0;t.updatedAt=t.updatedAt||Date.now();t.createdAt=t.createdAt||Date.now();t.doneAt=t.done?t.doneAt||null:null;t.sample=!!t.sample;t.projectId=t.projectId||'';t.content=(t.content||'').trim()});
   o.notes.forEach(function(n){n.id=n.id||uid();n.tags=Array.isArray(n.tags)?n.tags:[];n.updatedAt=n.updatedAt||Date.now();n.createdAt=n.createdAt||Date.now();n.sample=!!n.sample});
   o.projects.forEach(function(p){p.id=p.id||uid();['name','stage','next','blocker'].forEach(function(k){p[k]=(p[k]||'').trim()});if(!p.name)p.name='未命名项目';p.updatedAt=p.updatedAt||Date.now();p.createdAt=p.createdAt||Date.now();p.sample=!!p.sample});
+  o.docs.forEach(function(d){d.id=d.id||uid();['title','collection'].forEach(function(k){d[k]=(d[k]||'').trim()});d.content=d.content||'';d.updatedAt=d.updatedAt||Date.now();d.createdAt=d.createdAt||Date.now();d.sample=!!d.sample});
   return o}
 function loadDb(){try{var raw=localStorage.getItem(LS);if(!raw)return null;return normalize(JSON.parse(raw))}catch(e){return null}}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(db))}catch(e){toast('本地保存失败：浏览器存储不可用')}}
 function save(){persist();renderAll()}
-function totalRecords(){return db.todos.length+db.notes.length+db.projects.length}
+function totalRecords(){return db.todos.length+db.notes.length+db.projects.length+db.docs.length}
 function touch(rec){rec.updatedAt=Date.now()}
 function projectOf(pid){return db.projects.find(function(p){return p.id===pid})}
 
@@ -432,15 +467,17 @@ function setSync(st,serverTime){
   else if(st==='pending')txt.textContent='有改动待同步';
   else if(st==='error')txt.textContent='同步失败 · 点击重试';
 }
-function findRec(t,id){var arr=t==='todos'?db.todos:t==='notes'?db.notes:db.projects;return arr.find(function(x){return x.id===id})}
+function findRec(t,id){var arr=t==='todos'?db.todos:t==='notes'?db.notes:t==='docs'?db.docs:db.projects;return arr.find(function(x){return x.id===id})}
 function toServerTodo(t){return{localId:t.id,rid:t.rid||undefined,title:t.title||'',content:t.content||'',priority:t.priority,due:t.due,done:!!t.done,doneAt:Number(t.doneAt||0),projectId:t.projectId||'',postponed:Number(t.postponed||0),createdAt:Number(t.createdAt||Date.now()),updatedAt:Number(t.updatedAt||Date.now()),sample:!!t.sample}}
 function toServerNote(n){return{localId:n.id,rid:n.rid||undefined,content:n.text||'',tags:(n.tags||[]).join(' '),createdAt:Number(n.createdAt||Date.now()),updatedAt:Number(n.updatedAt||Date.now()),sample:!!n.sample}}
 function toServerProject(p){return{localId:p.id,rid:p.rid||undefined,name:p.name||'',stage:p.stage||'',next:p.next||'',blocker:p.blocker||'',createdAt:Number(p.createdAt||Date.now()),updatedAt:Number(p.updatedAt||Date.now()),sample:!!p.sample}}
-var TOSERVER={todos:toServerTodo,notes:toServerNote,projects:toServerProject};
+function toServerDoc(d){return{localId:d.id,rid:d.rid||undefined,title:d.title||'',content:d.content||'',collection:d.collection||'',createdAt:Number(d.createdAt||Date.now()),updatedAt:Number(d.updatedAt||Date.now()),sample:!!d.sample}}
+var TOSERVER={todos:toServerTodo,notes:toServerNote,projects:toServerProject,docs:toServerDoc};
 function fromServerTodo(r){return{id:r.localId,rid:r.rid||'',title:r.title||'',content:(r.content||'').trim(),priority:P2K[r.priority]||'mid',due:(r.due||'').slice(0,10)||today(),done:!!r.done,doneAt:r.doneAt||null,projectId:r.projectId||'',postponed:r.postponed||0,createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
 function fromServerNote(r){return{id:r.localId,rid:r.rid||'',text:r.content||'',tags:(r.tags||'').trim()?r.tags.trim().split(/\s+/):[],createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
 function fromServerProject(r){return{id:r.localId,rid:r.rid||'',name:(r.name||'').trim()||'未命名项目',stage:(r.stage||'').trim(),next:(r.next||'').trim(),blocker:(r.blocker||'').trim(),createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
-var FROMSERVER={todos:fromServerTodo,notes:fromServerNote,projects:fromServerProject};
+function fromServerDoc(r){return{id:r.localId,rid:r.rid||'',title:(r.title||'').trim()||'无标题文档',content:r.content||'',collection:(r.collection||'').trim(),createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
+var FROMSERVER={todos:fromServerTodo,notes:fromServerNote,projects:fromServerProject,docs:fromServerDoc};
 
 function dedupeOps(q){
   var m=new Map();
@@ -449,7 +486,7 @@ function dedupeOps(q){
 }
 function buildPayload(chunk){
   var payload={};
-  ['todos','notes','projects'].forEach(function(t){
+  ['todos','notes','projects','docs'].forEach(function(t){
     var ups=chunk.filter(function(o){return o.t===t&&o.kind==='up'}).map(function(o){return findRec(t,o.id)}).filter(Boolean).map(TOSERVER[t]);
     var dels=chunk.filter(function(o){return o.t===t&&o.kind==='del'}).map(function(o){return o.rid});
     if(ups.length||dels.length)payload[t]={upserts:ups,deletes:dels};
@@ -490,7 +527,7 @@ function flushPush(){
 function queuePush(){if(!wbAvail())return;setSync('pending');clearTimeout(queuePush._t);queuePush._t=setTimeout(function(){flushPush()},1500)}
 function mergeFromServer(data){
   var pendingDel=new Set(opQueue.filter(function(o){return o.kind==='del'}).map(function(o){return o.t+':'+o.rid}));
-  ['todos','notes','projects'].forEach(function(t){
+  ['todos','notes','projects','docs'].forEach(function(t){
     var local=db[t],rows=(data&&data[t])||[];
     var srvIds={};
     rows.forEach(function(r){var rec=FROMSERVER[t](r);srvIds[rec.id]=1;
@@ -529,7 +566,7 @@ function carryOver(){
 
 /* ================= 渲染 ================= */
 function emptyBox(msg){return '<div class="empty">'+msg+'<'+'/div>'}
-function renderAll(){renderNav();renderFocus();renderTodos();renderNotes();renderProjects();renderReview()}
+function renderAll(){renderNav();renderFocus();renderBoard();renderTodos();renderNotes();renderProjects();renderReview()}
 function renderNav(){
   var t=today();var n=db.todos.filter(function(x){return !x.done&&x.due<=t}).length;
   var b=$('#navTodoBadge');b.textContent=n;b.hidden=!n;
@@ -603,7 +640,7 @@ function renderProjects(){
     var linked=db.todos.filter(function(t){return t.projectId===p.id});
     var done=linked.filter(function(t){return t.done}).length;
     var pct=linked.length?Math.round(done/linked.length*100):0;
-    return '<div class="card project-card'+(p.blocker?' stuck':'')+'">'+
+    return '<div class="card project-card'+(p.blocker?' stuck':'')+'" id="proj-'+p.id+'">'+
       '<div class="proj-head"><h3>'+escapeHtml(p.name)+'<'+'/h3><span class="stage-chip">'+escapeHtml(p.stage||'未设置阶段')+'<'+'/span>'+(p.blocker?'<span class="stuck-chip">⚠ 卡点<'+'/span>':'')+'<'+'/div>'+
       '<div class="proj-line"><span class="lab">下一步<'+'/span>'+escapeHtml(p.next||'—')+'<'+'/div>'+
       (p.blocker?'<div class="proj-line blocker"><span class="lab">卡点<'+'/span>'+escapeHtml(p.blocker)+' <button class="op-btn" data-act="unblock" data-id="'+p.id+'" type="button">解除卡点<'+'/button><'+'/div>':'')+
@@ -666,11 +703,60 @@ function renderReview(){
     return '<div class="blocker-row"><b>📁 '+escapeHtml(p.name)+'<'+'/b>'+escapeHtml(p.blocker)+'<span class="nx">下一步：'+escapeHtml(p.next||'待定')+'<'+'/span><'+'/div>'}).join(''):'<div class="hint ok">本周没有卡点，节奏很稳 ✓<'+'/div>');
 }
 
+/* ================= 看板 ================= */
+function renderBoard(){
+  var t=today();
+  var undone=db.todos.filter(function(x){return !x.done});
+  var overdue=db.todos.filter(function(x){return !x.done&&x.due&&x.due<t});
+  var stuckP=db.projects.filter(function(p){return p.blocker});
+  var mon=mondayOf(new Date()),monTs=mon.getTime(),endTs=monTs+7*86400000;
+  var weekDone=db.todos.filter(function(x){return x.done&&x.doneAt>=monTs&&x.doneAt<endTs}).length;
+  var cards=[
+    ['📁','项目跟进',db.projects.length,stuckP.length?'<span class="bad">卡点 '+stuckP.length+' 个</span>':'无卡点','project'],
+    ['📌','待办任务',db.todos.length,'未完成 '+undone.length+(overdue.length?' · <span class="bad">逾期 '+overdue.length+'</span>':''),'todo'],
+    ['💡','灵感速记',db.notes.length,'条灵感记录','note'],
+    ['📚','知识库',wbAvail()?db.docs.length:'—',wbAvail()?'篇知识文档':'本地模式未接入','knowledge'],
+    ['📊','每周复盘',weekDone,'本周完成件数','review']
+  ];
+  $('#boardStats').innerHTML=safeEscapeHtml(cards.map(function(c){
+    return '<button class="stat-card" data-act="goto" data-target="'+c[4]+'" type="button">'+
+      '<span class="go">查看 ›<'+'/span><div class="stat-num">'+c[2]+'<'+'/div>'+
+      '<div class="stat-lab">'+c[0]+' '+c[1]+'<'+'/div><div class="stat-sub">'+c[3]+'<'+'/div><'+'/button>';
+  }).join(''));
+  var rows=db.projects.map(function(p){
+    var linked=db.todos.filter(function(x){return x.projectId===p.id});
+    var done=linked.filter(function(x){return x.done}).length;
+    var od=linked.filter(function(x){return !x.done&&x.due&&x.due<t}).length;
+    return {id:p.id,name:p.name,stage:p.stage,blocker:p.blocker,total:linked.length,done:done,overdue:od,
+      pct:linked.length?Math.round(done/linked.length*100):0};
+  });
+  var loose=db.todos.filter(function(x){return !x.projectId});
+  var looseDone=loose.filter(function(x){return x.done}).length;
+  var allT=db.todos.length,allD=allT-undone.length;
+  var html=rows.map(function(p){
+    return '<button class="sum-row" data-act="goto-project" data-id="'+p.id+'" type="button">'+
+      '<span class="sum-name">'+(p.blocker?'<span class="stuck-chip" title="有卡点">⚠ 卡点<'+'/span>':'')+
+      '<span class="sum-title">'+escapeHtml(p.name)+'<'+'/span>'+
+      (p.stage?'<span class="stage-chip">'+escapeHtml(p.stage)+'<'+'/span>':'')+'<'+'/span>'+
+      '<span class="sum-prog"><span class="prog"><i style="width:'+p.pct+'%"><'+'/i><'+'/span><'+'/span>'+
+      '<span class="sum-num">'+p.done+'/'+p.total+' 完成'+(p.overdue?' · <b class="bad">逾期 '+p.overdue+'<'+'/b>':'')+'<'+'/span>'+
+      '<'+'/button>';
+  });
+  if(loose.length)html.push('<button class="sum-row" data-act="goto" data-target="todo" type="button">'+
+    '<span class="sum-name"><span class="sum-title">未挂项目的任务<'+'/span><'+'/span>'+
+    '<span class="sum-prog"><span class="prog"><i style="width:'+(loose.length?Math.round(looseDone/loose.length*100):0)+'%"><'+'/i><'+'/span><'+'/span>'+
+    '<span class="sum-num">'+looseDone+'/'+loose.length+' 完成<'+'/span><'+'/button>');
+  html.push('<div class="sum-row plain"><span class="sum-name"><span class="sum-title">全部任务合计<'+'/span><'+'/span>'+
+    '<span class="sum-prog"><span class="prog"><i style="width:'+(allT?Math.round(allD/allT*100):0)+'%"><'+'/i><'+'/span><'+'/span>'+
+    '<span class="sum-num">'+allD+'/'+allT+' 完成'+(overdue.length?' · <b class="bad">逾期 '+overdue.length+'<'+'/b>':'')+'<'+'/span><'+'/div>');
+  $('#boardProj').innerHTML=safeEscapeHtml((rows.length||loose.length)?html.join(''):emptyBox('还没有项目和任务，先去「今天待办」添加 ✍️'));
+}
+
 /* ================= 视图切换 ================= */
 var KB_URL='http://172.16.55.200:10087/';
 function switchView(v){
   state.view=v;
-  ['todo','note','project','review','knowledge'].forEach(function(k){$('#view-'+k).hidden=(k!==v)});
+  ['board','todo','note','project','review','knowledge'].forEach(function(k){$('#view-'+k).hidden=(k!==v)});
   $$('[data-view]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-view')===v)});
   if(v==='knowledge')kbEnsure();
   window.scrollTo({top:0});
@@ -812,6 +898,10 @@ document.addEventListener('click',function(e){
   else if(a==='unblock'){var p=projectOf(id);if(p){p.blocker='';touch(p);opQueue.push({t:'projects',kind:'up',id:id,at:0});save();queuePush();toast('卡点已解除 💪')}}
   else if(a==='quick-add')quickAddTodo(id);
   else if(a==='goto')switchView(act.getAttribute('data-target'));
+  else if(a==='goto-project'){
+    switchView('project');
+    setTimeout(function(){var el=document.getElementById('proj-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},80);
+  }
 });
 document.addEventListener('keydown',function(e){
   if(e.target&&e.target.classList&&e.target.classList.contains('quick-input')&&e.key==='Enter'){
