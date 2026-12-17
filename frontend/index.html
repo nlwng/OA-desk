@@ -297,9 +297,10 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .kb-sel input:focus{border-color:#cbd5e1;box-shadow:none}
 .kb-sel-arrow{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:9px;color:#94a3b8;pointer-events:none}
 .kb-sel-panel{position:absolute;left:0;top:calc(100% + 4px);width:140px;max-height:240px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(15,23,42,.12);z-index:60;padding:4px}
-.kb-sel-item{display:block;width:100%;text-align:left;border:none;background:transparent;padding:6px 10px;border-radius:6px;font-size:13px;color:#334155;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
-.kb-sel-item:hover{background:#f1f5f9}
-.kb-sel-item.sel{background:#eff6ff;color:var(--blue-700)}
+.kb-sel-item{display:block;width:100%;min-height:32px;text-align:left;border:none;background:transparent;padding:6px 10px;border-radius:6px;font-size:13px;color:#334155;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.kb-sel-item .ic{display:inline-block;font-size:13px;width:18px;text-align:center;margin-right:2px;vertical-align:-1px}
+.kb-sel-item:hover{background:#eff6ff}
+.kb-sel-item.sel{background:#dbeafe;color:var(--blue-700);font-weight:600}
 .kb-sel-empty{padding:10px;font-size:12.5px;color:#94a3b8;text-align:center}
 .doc-page-flex{display:flex;gap:22px;align-items:flex-start}
 .doc-page-main{flex:1;min-width:0}
@@ -1037,7 +1038,7 @@ function renderDocColPanel(){
   if(!inp||!panel)return;
   var cur=inp.value.trim();
   var rows=dirColOptions(cur.toLowerCase()).map(function(o){
-    return '<button type="button" class="kb-sel-item'+(o.title===cur?' sel':'')+'" data-dir="'+escapeHtml(o.title)+'" style="padding-left:'+(10+o.depth*14)+'px">'+escapeHtml(o.title)+'</button>';
+    return '<button type="button" class="kb-sel-item'+(o.title===cur?' sel':'')+'" data-dir="'+escapeHtml(o.title)+'" style="padding-left:'+(10+o.depth*14)+'px"><span class="ic">📁</span>'+escapeHtml(o.title)+'</button>';
   }).join('');
   panel.innerHTML=rows||'<div class="kb-sel-empty">输入名称，保存时将自动创建目录</div>';
   panel.hidden=false;
