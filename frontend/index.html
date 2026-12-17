@@ -269,6 +269,16 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .md-body ul,.md-body ol{padding-left:22px;margin:6px 0}
 .md-body img{max-width:100%;border-radius:8px;margin:6px 0;border:1px solid var(--line)}
 .md-body hr{border:none;border-top:1px solid var(--line);margin:12px 0}
+.doc-page-flex{display:flex;gap:22px;align-items:flex-start}
+.doc-page-main{flex:1;min-width:0}
+.doc-toc{width:192px;flex:none;position:sticky;top:12px;max-height:calc(100vh - 130px);overflow-y:auto;border-left:2px solid var(--line);padding:2px 0 2px 12px;font-size:12.5px}
+.doc-toc-title{font-weight:700;color:var(--muted);margin-bottom:6px;font-size:12px}
+.doc-toc-item{display:block;color:#475569;padding:3px 0;text-decoration:none;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px}
+.doc-toc-item:hover{color:var(--teal-700);background:var(--teal-50)}
+.doc-toc-item.lv2{padding-left:0}
+.doc-toc-item.lv3{padding-left:12px}
+.doc-toc-item.lv4{padding-left:24px}
+.doc-toc-item.lv5{padding-left:36px}
 .md-body mark{background:#fef08a;padding:0 3px;border-radius:3px}
 .md-body u{text-decoration:underline;text-underline-offset:3px}
 .md-innote{position:relative;border-bottom:2px dashed #f59e0b;background:#fffbeb;cursor:pointer}
@@ -782,9 +792,9 @@ function weekBarsSVG(days){
   return '<svg viewBox="0 0 '+W+' '+H+'" class="chart" role="img">'+defs+bars+'<'+'/svg>';
 }
 /* ================= 知识库 ================= */
-function renderMD(src){
+function renderMD(src,tocOut){
   var lines=(src||'').replace(/\r\n/g,'\n').split('\n');
-  var out=[],inCode=false,codeBuf=[],listType='';
+  var out=[],inCode=false,codeBuf=[],listType='',mdSeq=0;
   function closeList(){if(listType){out.push(listType==='ul'?'<'+'/ul>':'<'+'/ol>');listType=''}}
   function inline(t){
     t=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -803,7 +813,9 @@ function renderMD(src){
     if(/^```/.test(ln)){if(inCode){out.push('<pre><code>'+escapeHtml(codeBuf.join('\n'))+'<'+'/code><'+'/pre>');codeBuf=[];inCode=false}else{closeList();inCode=true}continue}
     if(inCode){codeBuf.push(ln);continue}
     var h=ln.match(/^(#{1,4})\s+(.*)/);
-    if(h){closeList();var lv=h[1].length+1;out.push('<h'+lv+'>'+inline(h[2])+'<'+'/h'+lv+'>');continue}
+    if(h){closeList();var lv=h[1].length+1;var anchor='mdh-'+(mdSeq++);
+      if(tocOut)tocOut.push({lv:lv,text:h[2],id:anchor});
+      out.push('<h'+lv+' id="'+anchor+'">'+inline(h[2])+'<'+'/h'+lv+'>');continue}
     if(/^(-{3,}|\*{3,})\s*$/.test(ln)){closeList();out.push('<hr>');continue}
     var ul=ln.match(/^\s*[-*]\s+(.*)/);
     var ol=ln.match(/^\s*\d+[.、]\s+(.*)/);
@@ -898,12 +910,17 @@ function renderDocView(){
   if(!c){v.hidden=false;v.innerHTML=safeEscapeHtml('<div class="doc-page"><div class="hint">从左侧页面树选择一篇文档，或点顶部「＋ 新建」开始写作 ✍️<'+'/div><'+'/div>');return}
   var words=(c.content||'').replace(/\s/g,'').length;
   var cmts=c.comments||[];
+  var toc=[];
+  var body=renderMD(c.content,toc);
+  var tocHtml=toc.length>1?'<aside class="doc-toc"><div class="doc-toc-title">目录</div>'+
+    toc.map(function(t){return '<a class="doc-toc-item lv'+t.lv+'" data-act="toc-go" data-id="'+t.id+'" title="'+escapeHtml(t.text)+'">'+escapeHtml(t.text)+'<'+'/a>'}).join('')+'<'+'/aside>':'';
   v.hidden=false;
-  v.innerHTML=safeEscapeHtml('<div class="doc-page"><h1>'+escapeHtml(c.title)+'<'+'/h1>'+
+  v.innerHTML=safeEscapeHtml('<div class="doc-page"><div class="doc-page-flex"><div class="doc-page-main">'+
+    '<h1>'+escapeHtml(c.title)+'<'+'/h1>'+
     '<div class="doc-meta">'+(c.author?escapeHtml(c.author)+' 于 ':'更新于 ')+'<b>'+fmtCNDate(c.updatedAt)+'</b> 修改 · '+words+' 字'+(c.followed?' · ★ 已关注':'')+'<'+'/div>'+
-    '<div class="md-body">'+renderMD(c.content)+'<'+'/div>'+
+    '<div class="md-body">'+body+'<'+'/div>'+
     (cmts.length?'<div class="doc-comments"><h4>评论（'+cmts.length+'）<'+'/h4>'+cmts.map(function(m){return '<div class="doc-comment"><span class="who">'+escapeHtml(m.user)+'<'+'/span><span class="txt">'+escapeHtml(m.text)+'<'+'/span><span class="when">'+fmtTime(m.at)+'<'+'/span><'+'/div>'}).join('')+'<'+'/div>':'')+
-    '<'+'/div>');
+    '<'+'/div>'+tocHtml+'<'+'/div><'+'/div>');
 }
 function renderKnowledge(){
   if(!docOf(state.viewingDoc)){
@@ -1240,6 +1257,7 @@ document.addEventListener('click',function(e){
   else if(a==='del-note')delNote(id);
   else if(a==='filter-tag')setTagFilter(act.getAttribute('data-tag'));
   else if(a==='open-doc')viewDoc(id);
+  else if(a==='toc-go'){e.preventDefault();var te=document.getElementById(act.getAttribute('data-id'));if(te)te.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='tree-toggle'){var tk=act.getAttribute('data-key');state.treeFold[tk]=!state.treeFold[tk];renderTree()}
   else if(a==='doc-delete'){if(state.viewingDoc)delDoc(state.viewingDoc)}
   else if(a==='edit-project')startEditProject(id);
