@@ -328,7 +328,7 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 #docCommentBar input{flex:1;min-width:0;border:none;outline:none;font-size:13.5px;background:transparent;padding:0}
 #docCommentBar .btn{min-height:34px;padding:6px 16px;border-radius:99px}
 #view-knowledge.presenting .kb-side{display:none}
-.kb-ctxmenu{position:fixed;z-index:90;width:136px;min-width:0;padding:4px;border:1px solid #e2e8f0;border-radius:7px;box-shadow:0 3px 10px rgba(15,23,42,.08)}
+.kb-ctxmenu{position:fixed;z-index:90;width:max-content;min-width:0;padding:4px;border:1px solid #e2e8f0;border-radius:7px;box-shadow:0 3px 10px rgba(15,23,42,.08)}
 .kb-ctxmenu button{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:6px;font-size:13px;color:#64748b;white-space:nowrap}
 .kb-ctxmenu button:hover{background:#f1f5f9;color:#334155}
 .kb-ctxmenu button.danger{color:var(--red);margin-top:3px;padding-top:7px;border-top:1px solid var(--line);border-radius:0 0 6px 6px}
@@ -1308,7 +1308,7 @@ document.addEventListener('contextmenu',function(e){
   KB_CTX.parent=row?row.getAttribute('data-id'):'';
   if(m){
     m.hidden=false;
-    var vw=window.innerWidth||1200,vh=window.innerHeight||800,mw=136,mh=150;
+    var vw=window.innerWidth||1200,vh=window.innerHeight||800,mw=110,mh=150;
     var x,y;
     if(row&&row.getBoundingClientRect){
       var r=row.getBoundingClientRect();
