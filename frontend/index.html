@@ -383,11 +383,12 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
         <div class="kb-main">
           <div class="form-row kb-toolbar">
             <input class="grow" id="docSearch" placeholder="搜索标题 / 内容 / 文集…" type="text">
+            <button class="btn btn-primary" id="docNewBtn" type="button">＋ 新建文档</button>
           </div>
           <div id="docList"></div>
         </div>
       </div>
-      <div class="card">
+      <div class="card" id="docEditorCard" hidden>
         <h2 class="card-title" id="docFormTitle">新建文档</h2>
         <form class="form-row" id="docForm">
           <input class="grow" id="docTitle" placeholder="文档标题（必填）" required type="text">
@@ -791,14 +792,25 @@ function delDoc(id){
 function startEditDoc(id){
   var c=docOf(id);if(!c)return;
   state.editingDoc=id;closeDocView();
+  $('#docEditorCard').hidden=false;
   $('#docTitle').value=c.title;$('#docCollection').value=c.collection;$('#docContent').value=c.content;
   $('#docFormTitle').textContent='编辑文档';$('#docSubmit').textContent='保存修改';$('#docCancel').hidden=false;
   switchView('knowledge');
   $('#docTitle').scrollIntoView({behavior:'smooth',block:'center'});
 }
-function cancelEditDoc(){
+function resetDocForm(){
   state.editingDoc='';
   $('#docForm').reset();$('#docFormTitle').textContent='新建文档';$('#docSubmit').textContent='保存';$('#docCancel').hidden=true;
+}
+function openDocEditor(){
+  resetDocForm();
+  closeDocView();
+  $('#docEditorCard').hidden=false;
+  $('#docFormTitle').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function cancelEditDoc(){
+  resetDocForm();
+  var card=$('#docEditorCard');if(card)card.hidden=true;
 }
 function viewDoc(id){
   var c=docOf(id);if(!c)return;
@@ -1117,6 +1129,7 @@ $('#docForm').addEventListener('submit',function(e){
 });
 $('#docCancel').addEventListener('click',cancelEditDoc);
 $('#docSearch').addEventListener('input',function(){state.docSearch=this.value.trim();renderDocs()});
+$('#docNewBtn').addEventListener('click',openDocEditor);
 $('#docImgBtn').addEventListener('click',function(){$('#docImageFile').click()});
 $('#docImageFile').addEventListener('change',function(e){
   var fs=e.target.files;if(!fs||!fs.length)return;
