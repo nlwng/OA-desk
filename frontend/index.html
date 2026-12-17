@@ -245,6 +245,7 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .md-body pre code{background:none;padding:0}
 .md-body blockquote{border-left:3px solid var(--teal-100);margin:8px 0;padding:2px 12px;color:var(--muted)}
 .md-body ul,.md-body ol{padding-left:22px;margin:6px 0}
+.md-body img{max-width:100%;border-radius:8px;margin:6px 0;border:1px solid var(--line)}
 .md-body hr{border:none;border-top:1px solid var(--line);margin:12px 0}
 </style>
 </head>
@@ -373,17 +374,7 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 
     <!-- 知识库 -->
     <section id="view-knowledge" hidden>
-      <div class="card">
-        <h2 class="card-title" id="docFormTitle">新建文档</h2>
-        <form class="form-row" id="docForm">
-          <input class="grow" id="docTitle" placeholder="文档标题（必填）" required type="text">
-          <input id="docCollection" list="collectionList" placeholder="所属文集，如：运维手册" type="text">
-          <datalist id="collectionList"></datalist>
-          <button class="btn btn-primary" id="docSubmit" type="submit">保存</button>
-          <button class="btn btn-ghost" hidden id="docCancel" type="button">取消编辑</button>
-          <textarea id="docContent" placeholder="Markdown 内容…支持标题 / 列表 / 粗体 / 代码块 / 引用 / 链接" rows="8"></textarea>
-        </form>
-      </div>
+      <div hidden id="docView"></div>
       <div class="kb-layout">
         <aside class="kb-side">
           <div class="kb-side-title">📁 文集</div>
@@ -394,8 +385,20 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
             <input class="grow" id="docSearch" placeholder="搜索标题 / 内容 / 文集…" type="text">
           </div>
           <div id="docList"></div>
-          <div hidden id="docView"></div>
         </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title" id="docFormTitle">新建文档</h2>
+        <form class="form-row" id="docForm">
+          <input class="grow" id="docTitle" placeholder="文档标题（必填）" required type="text">
+          <input id="docCollection" list="collectionList" placeholder="所属文集，如：运维手册" type="text">
+          <datalist id="collectionList"></datalist>
+          <button class="btn btn-primary" id="docSubmit" type="submit">保存</button>
+          <button class="btn btn-ghost" id="docImgBtn" type="button">🖼 插入图片</button>
+          <button class="btn btn-ghost" hidden id="docCancel" type="button">取消编辑</button>
+          <textarea id="docContent" placeholder="Markdown 内容…支持标题 / 列表 / 粗体 / 代码块 / 引用 / 链接；可直接粘贴截图或点「插入图片」" rows="8"></textarea>
+        </form>
+        <input type="file" id="docImageFile" accept="image/*" multiple hidden>
       </div>
     </section>
 
@@ -718,6 +721,7 @@ function renderMD(src){
   function inline(t){
     t=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     t=t.replace(/`([^`]+)`/g,'<code>$1<'+'/code>');
+    t=t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,'<img src="$2" alt="$1">');
     t=t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1<'+'/strong>');
     t=t.replace(/\*([^*]+)\*/g,'<em>$1<'+'/em>');
     t=t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1<'+'/a>');
@@ -757,7 +761,7 @@ function renderDocs(){
   var list=db.docs.filter(function(c){return (!state.docFilter||c.collection===state.docFilter)&&(!kw||(c.title+' '+c.content+' '+c.collection).toLowerCase().indexOf(kw)>=0)});
   list.sort(function(a,b){return b.updatedAt-a.updatedAt});
   $('#docList').innerHTML=safeEscapeHtml(list.length?list.map(function(c){
-    var pv=c.content.replace(/[#>*`]|\n+/g,' ').trim().slice(0,60);
+    var pv=c.content.replace(/!\[[^\]]*\]\([^)]*\)/g,'[图片]').replace(/[#>*`]|\n+/g,' ').trim().slice(0,60);
     return '<div class="card doc-card"><div class="doc-head"><b>'+escapeHtml(c.title)+'<'+'/b>'+
       (c.collection?'<span class="tag">📁 '+escapeHtml(c.collection)+'<'+'/span>':'')+
       '<span class="doc-ops">'+
@@ -808,6 +812,36 @@ function viewDoc(id){
 }
 function closeDocView(){state.viewingDoc='';var v=$('#docView');if(v){v.hidden=true;v.innerHTML=''}}
 function setDocFilter(k){state.docFilter=k;renderDocs()}
+function compressDocImage(file,cb){
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var maxW=720,maxH=1080,sc=Math.min(1,maxW/img.width,maxH/img.height);
+      var cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));
+      var ctx=cv.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.drawImage(img,0,0,cv.width,cv.height);
+      cb(cv.toDataURL('image/jpeg',0.72));
+    };
+    img.onerror=function(){toast('图片读取失败')};
+    img.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
+function insertDocAtCursor(text){
+  var ta=$('#docContent'),s=ta.selectionStart||0,e=ta.selectionEnd||0;
+  ta.value=ta.value.slice(0,s)+text+ta.value.slice(e);
+  ta.selectionStart=ta.selectionEnd=s+text.length;ta.focus();
+}
+function addDocImage(file){
+  if(!file||!/^image\//.test(file.type)){toast('请选择图片文件');return}
+  compressDocImage(file,function(du){
+    insertDocAtCursor('\n![图]('+du+')\n');
+    toast('图片已插入 ✓（已自动压缩）');
+  });
+}
 function renderReview(){
   var now=new Date(),mon=mondayOf(now);
   var days=[];for(var i=0;i<7;i++){var d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);days.push(fmtD(d))}
@@ -1083,6 +1117,22 @@ $('#docForm').addEventListener('submit',function(e){
 });
 $('#docCancel').addEventListener('click',cancelEditDoc);
 $('#docSearch').addEventListener('input',function(){state.docSearch=this.value.trim();renderDocs()});
+$('#docImgBtn').addEventListener('click',function(){$('#docImageFile').click()});
+$('#docImageFile').addEventListener('change',function(e){
+  var fs=e.target.files;if(!fs||!fs.length)return;
+  for(var i=0;i<fs.length;i++)addDocImage(fs[i]);
+  e.target.value='';
+});
+$('#docContent').addEventListener('paste',function(e){
+  var items=e.clipboardData&&e.clipboardData.items;if(!items)return;
+  for(var i=0;i<items.length;i++){
+    if(items[i].type&&items[i].type.indexOf('image')===0){
+      e.preventDefault();
+      var f=items[i].getAsFile();if(f)addDocImage(f);
+      return;
+    }
+  }
+});
 $('#projForm').addEventListener('submit',function(e){
   e.preventDefault();
   var name=$('#projName').value.trim();if(!name)return;
