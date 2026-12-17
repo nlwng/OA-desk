@@ -329,11 +329,13 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 #docCommentBar input{flex:1;min-width:0;border:none;outline:none;font-size:13.5px;background:transparent;padding:0}
 #docCommentBar .btn{min-height:34px;padding:6px 16px;border-radius:99px}
 #view-knowledge.presenting .kb-side{display:none}
-.kb-ctxmenu{position:fixed;z-index:90;width:max-content;min-width:0;padding:4px;border:1px solid #e2e8f0;border-radius:7px;box-shadow:0 3px 10px rgba(15,23,42,.08)}
-.kb-ctxmenu button{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:6px;font-size:13px;color:#64748b;white-space:nowrap}
+.kb-ctxmenu{position:fixed;z-index:90;width:136px;min-width:0;padding:4px;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 1px 3px rgba(15,23,42,.1);animation:kbPopIn .12s ease-out}
+@keyframes kbPopIn{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+.kb-ctxmenu button{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:0 8px;border:none;background:transparent;text-align:left;border-radius:6px;font-size:14px;color:#334155;cursor:pointer;white-space:nowrap}
+.kb-ctxmenu button .ic{font-size:16px;width:16px;flex:none;text-align:center}
 .kb-ctxmenu button:hover{background:#f1f5f9;color:#334155}
-.kb-ctxmenu button.danger{color:var(--red);margin-top:3px;padding-top:7px;border-top:1px solid var(--line);border-radius:0 0 6px 6px}
-.kb-ctxmenu button.danger:hover{background:var(--red-bg);color:var(--red)}
+.kb-ctxmenu button.danger{color:#ef4444}
+.kb-ctxmenu button.danger:hover{background:#fef2f2;color:#ef4444}
 .tree-rename{flex:1;min-width:0;min-height:26px;font-size:13px;padding:2px 6px;border:1.5px solid var(--blue-600);border-radius:6px;box-shadow:0 0 0 3px rgba(2,132,199,.12);outline:none}
 #view-knowledge.presenting .kb-top-left,#view-knowledge.presenting .kb-crumb{visibility:hidden}
 </style>
@@ -512,10 +514,10 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
       </div>
       <input type="file" id="docImportFile" accept=".md,.markdown,.txt,.json" multiple hidden>
       <div class="kb-menu kb-ctxmenu" id="kbCtxMenu" hidden>
-        <button data-ctx="doc" type="button">📄 新建文档</button>
-        <button data-ctx="dir" type="button">📁 新建目录</button>
-        <button data-ctx="rename" type="button">✏️ 重命名</button>
-        <button data-ctx="del" type="button" class="danger">🗑 删除</button>
+        <button data-ctx="doc" type="button"><span class="ic">📄</span>新建文档</button>
+        <button data-ctx="dir" type="button"><span class="ic">📁</span>新建目录</button>
+        <button data-ctx="rename" type="button"><span class="ic">✏️</span>重命名</button>
+        <button data-ctx="del" type="button" class="danger"><span class="ic">🗑</span>删除</button>
       </div>
       <div class="kb-popconfirm" id="kbPopconfirm" hidden>
         <div class="kb-pop-title"><span class="kb-pop-icon">🗑</span><span id="kbPopTitle">确认删除？</span></div>
@@ -1309,14 +1311,31 @@ document.addEventListener('contextmenu',function(e){
   KB_CTX.parent=row?row.getAttribute('data-id'):'';
   if(m){
     m.hidden=false;
-    var vw=window.innerWidth||1200,vh=window.innerHeight||800,mw=110,mh=130;
+    var vw=window.innerWidth||1200,vh=window.innerHeight||800,mw=136,mh=136;
     var x,y;
     if(row&&row.getBoundingClientRect){
       var r=row.getBoundingClientRect();
-      x=r.right+4;y=r.top-2;
-      if(x+mw>vw-8)x=Math.max(8,r.left-mw-4);
-      if(y+mh>vh-8)y=Math.max(8,vh-mh-8);
-    }else{x=e.clientX+4;y=Math.max(8,e.clientY-8)}
+      x=r.right+6;
+      y=r.top+r.height/2-mh/2;
+      if(x+mw>vw-8)x=r.left-mw-6;
+      if(y<8)y=8;
+      if(y+mh>vh-8)y=vh-mh-8;
+    }else{
+      var best=null,bd=1e9;
+      var rows=document.querySelectorAll('.kb-tree .tree-row');
+      for(var ri=0;ri<rows.length;ri++){
+        var rr=rows[ri].getBoundingClientRect();
+        var dist=Math.abs(rr.top+rr.height/2-e.clientY);
+        if(dist<bd){bd=dist;best=rr}
+      }
+      if(best){
+        x=best.right+6;
+        y=best.top+best.height/2-mh/2;
+        if(x+mw>vw-8)x=best.left-mw-6;
+        if(y<8)y=8;
+        if(y+mh>vh-8)y=vh-mh-8;
+      }else{x=8;y=8}
+    }
     m.style.left=x+'px';m.style.top=y+'px';
   }
 });
