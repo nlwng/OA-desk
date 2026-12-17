@@ -326,6 +326,7 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .kb-ctxmenu button:hover{background:#f1f5f9;color:#334155}
 .kb-ctxmenu button.danger{color:#ef4444}
 .kb-ctxmenu button.danger:hover{background:#fef2f2;color:#ef4444}
+.kb-ctxmenu button[hidden]{display:none}
 .tree-rename{flex:1;min-width:0;min-height:26px;font-size:13px;padding:2px 6px;border:1.5px solid var(--blue-600);border-radius:6px;box-shadow:0 0 0 3px rgba(2,132,199,.12);outline:none}
 #view-knowledge.presenting .kb-top-left,#view-knowledge.presenting .kb-crumb{visibility:hidden}
 </style>
@@ -502,6 +503,7 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
         <button data-ctx="doc" type="button"><span class="ic">📄</span>新建文档</button>
         <button data-ctx="dir" type="button"><span class="ic">📁</span>新建目录</button>
         <button data-ctx="rename" type="button"><span class="ic">✏️</span>重命名</button>
+        <button data-ctx="share" type="button"><span class="ic">🔗</span>复制链接</button>
         <button data-ctx="del" type="button" class="danger"><span class="ic">🗑</span>删除</button>
       </div>
       <div class="kb-popconfirm" id="kbPopconfirm" hidden>
@@ -1289,7 +1291,10 @@ document.addEventListener('contextmenu',function(e){
   KB_CTX.parent=row?row.getAttribute('data-id'):'';
   if(m){
     m.hidden=false;
-    var vw=window.innerWidth||1200,vh=window.innerHeight||800,mw=136,mh=136;
+    var ctxNode=row?docOf(KB_CTX.parent):null;
+    var shareBtn=m.querySelector('[data-ctx="share"]');
+    if(shareBtn)shareBtn.hidden=!(ctxNode&&ctxNode.kind==='doc');
+    var vw=window.innerWidth||1200,vh=window.innerHeight||800,mw=136,mh=168;
     var x,y;
     if(row&&row.getBoundingClientRect){
       var r=row.getBoundingClientRect();
@@ -1323,9 +1328,29 @@ $('#kbCtxMenu').addEventListener('click',function(e){
   if(act==='doc')createDocUnder(pid);
   else if(act==='dir')createDirUnder(pid);
   else if(act==='rename'&&pid)startRename(pid);
+  else if(act==='share'&&pid)shareDoc(pid);
   else if(act==='del'&&pid)delDoc(pid,{x:e.clientX,y:e.clientY});
   this.hidden=true;
 });
+function fallbackCopy(t,done){
+  var ta=document.createElement('textarea');
+  ta.value=t;ta.style.position='fixed';ta.style.left='-9999px';
+  document.body.appendChild(ta);ta.select();
+  var ok=false;
+  try{ok=document.execCommand('copy')}catch(e){ok=false}
+  document.body.removeChild(ta);
+  if(ok)done();else toast('复制失败，请手动复制');
+}
+function copyText(t,okMsg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){toast(okMsg)},function(){fallbackCopy(t,function(){toast(okMsg)})});
+  }else fallbackCopy(t,function(){toast(okMsg)});
+}
+function shareDoc(id){
+  var c=docOf(id);if(!c)return;
+  var u=location.origin+location.pathname+'?doc='+encodeURIComponent(id);
+  copyText(u,'分享链接已复制 🔗');
+}
 function compressDocImage(file,cb){
   var r=new FileReader();
   r.onload=function(){
@@ -1742,6 +1767,15 @@ $('#importFile').addEventListener('change',function(e){
   if(carried)setTimeout(function(){toast('已把 '+carried+' 条逾期任务自动顺延到今天')},400);
   if(wbAvail()){setSync('syncing');syncNow(false)}
   else setSync('local');
+  (function(){
+    var m=location.search&&location.search.match(/[?&]doc=([^&]+)/);
+    if(!m)return;
+    var id=decodeURIComponent(m[1]);
+    var c=docOf(id);
+    switchView('knowledge');
+    if(c&&c.kind==='doc'){viewDoc(id);toast('已打开分享文档「'+c.title+'」')}
+    else toast('未找到分享的文档（页面数据保存在各自浏览器中）');
+  })();
 })();
 </script>
 </body>
