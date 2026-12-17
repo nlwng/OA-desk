@@ -322,9 +322,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
       <div class="card">
         <h2 class="card-title">📚 知识库</h2>
         <div class="form-row">
-          <span class="hint grow">MrDoc 觅思文档 · Markdown 编辑 · 文集与文档管理 · 支持分享</span>
+          <span class="hint grow">知识库已内置账号，打开即用，无需登录</span>
           <button class="btn btn-ghost" onclick="kbReload()" type="button">刷新</button>
-          <button class="btn btn-primary" onclick="kbOpenNew()" type="button">新窗口打开</button>
         </div>
       </div>
       <div class="kb-frame-wrap">
@@ -668,7 +667,7 @@ function renderReview(){
 }
 
 /* ================= 视图切换 ================= */
-var KB_URL='http://172.16.55.200:10086/';
+var KB_URL='http://172.16.55.200:10087/';
 function switchView(v){
   state.view=v;
   ['todo','note','project','review','knowledge'].forEach(function(k){$('#view-'+k).hidden=(k!==v)});
@@ -684,7 +683,6 @@ function kbEnsure(){
   f.onerror=function(){$('#kbLoading').hidden=true;$('#kbPlaceholder').textContent='知识库加载失败，请点「新窗口打开」或检查 MrDoc 服务';$('#kbPlaceholder').hidden=false};
 }
 function kbReload(){var f=$('#kbFrame');if(f.getAttribute('src')){f.removeAttribute('src');kbEnsure()}else{kbEnsure()}}
-function kbOpenNew(){window.open(KB_URL,'_blank')}
 
 /* ================= 操作 ================= */
 function toastMsg(m){var el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(toastMsg._t);toastMsg._t=setTimeout(function(){el.classList.remove('show')},2600)}
