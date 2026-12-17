@@ -566,8 +566,9 @@ var KB_CTX={parent:''};
 var KB_REN='';
 var KB_NEW={parent:'',kind:''};
 var KB_FLASH='';
-function defaults(){return{todos:[],notes:[],projects:[],docs:[],meta:{sampleCleared:false}}}
+function defaults(){return{todos:[],notes:[],projects:[],docs:[],tombs:{},meta:{sampleCleared:false}}}
 function normalize(d){var o=defaults();d=d||{};['todos','notes','projects','docs'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k]});
+  if(d.tombs&&typeof d.tombs==='object')o.tombs=d.tombs;
   o.meta=Object.assign(o.meta,d.meta||{});
   o.todos.forEach(function(t){t.id=t.id||uid();t.due=t.due||today();t.priority=ORD[t.priority]!=null?t.priority:'mid';t.postponed=t.postponed||0;t.updatedAt=t.updatedAt||Date.now();t.createdAt=t.createdAt||Date.now();t.doneAt=t.done?t.doneAt||null:null;t.sample=!!t.sample;t.projectId=t.projectId||'';t.content=(t.content||'').trim()});
   o.notes.forEach(function(n){n.id=n.id||uid();n.tags=Array.isArray(n.tags)?n.tags:[];n.updatedAt=n.updatedAt||Date.now();n.createdAt=n.createdAt||Date.now();n.sample=!!n.sample});
@@ -595,7 +596,7 @@ function normalize(d){var o=defaults();d=d||{};['todos','notes','projects','docs
   return o}
 function loadDb(){try{var raw=localStorage.getItem(LS);if(!raw)return null;return normalize(JSON.parse(raw))}catch(e){return null}}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(db))}catch(e){toast('本地保存失败：浏览器存储不可用')}}
-function save(){persist();renderAll()}
+function save(){persist();renderAll();rsSchedulePush()}
 function persistUI(){
   try{localStorage.setItem('oaDeskUIV1',JSON.stringify({view:state.view,doc:state.viewingDoc,fold:state.treeFold}))}catch(e){}
 }
@@ -748,6 +749,109 @@ function syncNow(manual){
     return pushQueueCore().then(function(){if(!opQueue.length)setSync('ok',(data&&data.serverTime)||Date.now())});
   }).catch(function(e){setSync('error');if(manual)toast('同步失败：'+e.message)})
     .then(function(){syncBusy=false});
+}
+
+/* ================= 远程同步（自建 /api/kb：跨浏览器共享整库） ================= */
+var RSYNC={rev:-1,timer:null,busy:false,failCnt:0,pushTimer:null};
+function markTomb(id){if(!id)return;if(!db.tombs)db.tombs={};db.tombs[id]=Date.now()}
+function rsMerge(remote){
+  if(!remote||!remote.data)return 0;
+  var rem=normalize(remote.data),changed=0;
+  if(!db.tombs)db.tombs={};
+  ['todos','notes','projects','docs'].forEach(function(k){
+    var map={},rmap={};
+    db[k].forEach(function(x){map[x.id]=x});
+    rem[k].forEach(function(x){rmap[x.id]=x});
+    var out=[];
+    db[k].forEach(function(x){
+      var tombT=Math.max(db.tombs[x.id]||0,rem.tombs[x.id]||0);
+      if(tombT>(x.updatedAt||0))return;                      // 已被删除（墓碑优先于旧更新）
+      var r=rmap[x.id];
+      if(r&&(r.updatedAt||0)>(x.updatedAt||0)){out.push(r);changed++}  // 远端更新者胜
+      else out.push(x);
+    });
+    rem[k].forEach(function(r){
+      if(map[r.id])return;
+      if((db.tombs[r.id]||0)>(r.updatedAt||0))return;        // 远端新条目但本地已删
+      out.push(r);changed++;
+    });
+    db[k]=out;
+  });
+  Object.keys(rem.tombs).forEach(function(id){
+    if(!db.tombs[id]||rem.tombs[id]>db.tombs[id])db.tombs[id]=rem.tombs[id];
+  });
+  var cutoff=Date.now()-30*86400000;                         // 30 天前的墓碑过期清理
+  Object.keys(db.tombs).forEach(function(id){if(db.tombs[id]<cutoff)delete db.tombs[id]});
+  if(rem.meta&&rem.meta.sampleCleared)db.meta.sampleCleared=true;
+  return changed;
+}
+function rsPull(){return fetch('/api/kb').then(function(r){return r.ok?r.json():null},function(){return null})}
+function rsRev(){return fetch('/api/kb/rev').then(function(r){return r.ok?r.json():null},function(){return null})}
+function rsPush(data,baseRev){
+  return fetch('/api/kb',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseRev:baseRev,data:data})})
+    .then(function(r){return r.json().then(function(j){return {ok:r.status===200,rev:j.rev}})},function(){return {ok:false,rev:null}});
+}
+function rsDoPush(){
+  if(RSYNC.busy)return;
+  RSYNC.busy=true;setSync('syncing');
+  var snap=JSON.parse(JSON.stringify(db));
+  function attempt(baseRev,n){
+    return rsPush(snap,baseRev).then(function(r){
+      if(r.ok){RSYNC.rev=r.rev;RSYNC.failCnt=0;setSync('ok');return}
+      if(r.rev!=null&&r.rev>0&&n<3){
+        return rsPull().then(function(remote){
+          if(!remote||!remote.data){RSYNC.failCnt++;setSync('error');return}
+          rsMerge(remote);persist();renderAll();
+          snap=JSON.parse(JSON.stringify(db));
+          return attempt(remote.rev,n+1);
+        });
+      }
+      RSYNC.failCnt++;setSync('error');
+    },function(){RSYNC.failCnt++;setSync('error')});
+  }
+  attempt(RSYNC.rev,0).then(function(){RSYNC.busy=false},function(){RSYNC.busy=false});
+}
+function rsSchedulePush(){
+  if(!RSYNC.timer)return;                                    // 远端未接入（服务不可达）时仅存本地
+  clearTimeout(RSYNC.pushTimer);
+  setSync('pending');
+  RSYNC.pushTimer=setTimeout(rsDoPush,1200);
+}
+function rsPoll(){
+  if(RSYNC.busy)return;
+  rsRev().then(function(j){
+    if(!j){RSYNC.failCnt++;if(RSYNC.failCnt>=3)setSync('error');return}
+    RSYNC.failCnt=0;
+    if(j.rev!==RSYNC.rev){
+      rsPull().then(function(remote){
+        if(remote&&remote.data){RSYNC.rev=remote.rev;var ch=rsMerge(remote);if(ch){persist();renderAll()}setSync('ok')}
+      });
+    }
+  });
+}
+function openShareLink(){
+  var m=location.search&&location.search.match(/[?&]doc=([^&]+)/);
+  if(!m)return;
+  var id=decodeURIComponent(m[1]);
+  var c=docOf(id);
+  switchView('knowledge');
+  if(c&&c.kind==='doc'){viewDoc(id);toast('已打开分享文档「'+c.title+'」')}
+  else toast('未找到分享的文档（可能已被删除）');
+}
+function rsBoot(fresh){
+  rsPull().then(function(remote){
+    if(!remote){setSync('local');openShareLink();return}     // 服务不可达 → 离线本地模式
+    RSYNC.rev=remote.rev||0;
+    var changed=0;
+    if(remote.data){
+      if(fresh)db=normalize(remote.data);                    // 新浏览器直接采用服务端数据
+      else{changed=rsMerge(remote);if(changed)persist()}
+      renderAll();setSync('ok');
+    }else changed=1;                                         // 服务端为空 → 首次上送本地数据
+    RSYNC.timer=setInterval(rsPoll,15000);
+    if(changed>0)rsDoPush();
+    openShareLink();
+  });
 }
 
 /* ================= 顺延 ================= */
@@ -1126,6 +1230,7 @@ function delDoc(id,anchor){
     isDir?'其下的文档与子目录将上移一级，删除后不可恢复':'删除后不可恢复',
     function(){
       if(c.rid)opQueue.push({t:'docs',kind:'del',rid:c.rid,at:0});
+      markTomb(id);
       db.docs=db.docs.filter(function(x){return x.id!==id});
       db.docs.forEach(function(x){if(x.parent===id){x.parent=c.parent||'';touch(x);opQueue.push({t:'docs',kind:'up',id:x.id,at:0})}});
       if(state.editingDoc===id)cancelEditDoc();
@@ -1491,6 +1596,7 @@ function delTodo(id){
   var td=db.todos.find(function(x){return x.id===id});if(!td)return;
   if(!confirm('删除待办「'+td.title+'」？'))return;
   if(td.rid)opQueue.push({t:'todos',kind:'del',rid:td.rid,at:0});
+  markTomb(id);
   db.todos=db.todos.filter(function(x){return x.id!==id});
   if(state.editingTodo===id)cancelEditTodo();
   save();queuePush();toast('已删除');
@@ -1523,6 +1629,7 @@ function delNote(id){
   var n=db.notes.find(function(x){return x.id===id});if(!n)return;
   if(!confirm('删除这条灵感？'))return;
   if(n.rid)opQueue.push({t:'notes',kind:'del',rid:n.rid,at:0});
+  markTomb(id);
   db.notes=db.notes.filter(function(x){return x.id!==id});
   save();queuePush();toast('已删除');
 }
@@ -1531,6 +1638,7 @@ function delProject(id){
   var linked=db.todos.filter(function(t){return t.projectId===id}).length;
   if(!confirm('删除项目「'+p.name+'」？'+(linked?'其下 '+linked+' 条待办会保留，但不再挂项目。':'')))return;
   if(p.rid)opQueue.push({t:'projects',kind:'del',rid:p.rid,at:0});
+  markTomb(id);
   db.projects=db.projects.filter(function(x){return x.id!==id});
   db.todos.forEach(function(t){if(t.projectId===id){t.projectId='';touch(t);opQueue.push({t:'todos',kind:'up',id:t.id,at:0})}});
   if(state.editingProject===id)cancelEditProject();
@@ -1767,15 +1875,7 @@ $('#importFile').addEventListener('change',function(e){
   if(carried)setTimeout(function(){toast('已把 '+carried+' 条逾期任务自动顺延到今天')},400);
   if(wbAvail()){setSync('syncing');syncNow(false)}
   else setSync('local');
-  (function(){
-    var m=location.search&&location.search.match(/[?&]doc=([^&]+)/);
-    if(!m)return;
-    var id=decodeURIComponent(m[1]);
-    var c=docOf(id);
-    switchView('knowledge');
-    if(c&&c.kind==='doc'){viewDoc(id);toast('已打开分享文档「'+c.title+'」')}
-    else toast('未找到分享的文档（页面数据保存在各自浏览器中）');
-  })();
+  rsBoot(fresh);
 })();
 </script>
 </body>
