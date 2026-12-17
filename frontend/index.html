@@ -299,8 +299,11 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 #docCommentBar input{flex:1;min-width:0;border:none;outline:none;font-size:13.5px;background:transparent;padding:0}
 #docCommentBar .btn{min-height:34px;padding:6px 16px;border-radius:99px}
 #view-knowledge.presenting .kb-side{display:none}
-.kb-ctxmenu{position:fixed;z-index:90;min-width:150px;box-shadow:0 10px 34px rgba(15,23,42,.2)}
-.kb-ctxmenu button.danger{color:var(--red)}
+.kb-ctxmenu{position:fixed;z-index:90;width:136px;min-width:0;padding:4px;border-radius:8px;box-shadow:0 4px 16px rgba(15,23,42,.1)}
+.kb-ctxmenu button{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:6px;font-size:13px;color:#64748b;white-space:nowrap}
+.kb-ctxmenu button:hover{background:#f1f5f9;color:#334155}
+.kb-ctxmenu button.danger{color:var(--red);margin-top:3px;padding-top:7px;border-top:1px solid var(--line);border-radius:0 0 6px 6px}
+.kb-ctxmenu button.danger:hover{background:var(--red-bg);color:var(--red)}
 #view-knowledge.presenting .kb-top-left,#view-knowledge.presenting .kb-crumb{visibility:hidden}
 </style>
 </head>
@@ -1060,8 +1063,15 @@ document.addEventListener('contextmenu',function(e){
   KB_CTX.parent=row?row.getAttribute('data-id'):'';
   if(m){
     m.hidden=false;
-    m.style.left=Math.min(e.clientX,(window.innerWidth||1200)-170)+'px';
-    m.style.top=Math.min(e.clientY,(window.innerHeight||800)-120)+'px';
+    var vw=window.innerWidth||1200,vh=window.innerHeight||800,mw=136,mh=100;
+    var x,y;
+    if(row&&row.getBoundingClientRect){
+      var r=row.getBoundingClientRect();
+      x=r.right+6;y=r.top-2;
+      if(x+mw>vw-8)x=Math.max(8,r.left-mw-6);
+    }else{x=e.clientX+4;y=e.clientY}
+    if(y+mh>vh-8)y=Math.max(8,vh-mh-8);
+    m.style.left=x+'px';m.style.top=y+'px';
   }
 });
 $('#kbCtxMenu').addEventListener('click',function(e){
