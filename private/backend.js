@@ -1,11 +1,10 @@
 // 私有后端：个人办公工作台（OA-desk）数据同步
 // 职责：把前端离线缓存（localStorage）与资料库数据表做双向同步。
-// pull_data 全量拉取四张表；push_changes 批量应用前端变更（新增/更新/删除）。
+// pull_data 全量拉取三张表；push_changes 批量应用前端变更（新增/更新/删除）。
 
 const DB_TODOS = "ADLGvafzALA7JYQuNe9a9M";    // 待办任务
 const DB_NOTES = "0Mmm3dK0RVYCU8BvnWKdTg";    // 灵感速记
 const DB_PROJECTS = "6PfdpVyMUYXuTE1JiWu2Wh"; // 项目跟进
-const DB_MEMOS = "4ixaqCO56CM4psXx8ivgcw";    // 备忘录
 
 const PRIO_MAP = { high: "高", mid: "中", low: "低" };
 const MAX_PAGES = 15;   // 每表最多 15 页（200 行/页），超出置 truncated
@@ -83,19 +82,6 @@ function rowToProject(r) {
     sample: !!r["示例"]
   };
 }
-function rowToMemo(r) {
-  return {
-    rid: r.record_id,
-    localId: s(r["本地ID"]),
-    title: s(r["标题"]),
-    content: s(r["内容"]),
-    pinned: !!r["置顶"],
-    projectId: s(r["所属项目"]),
-    createdAt: num(r["创建时间"]),
-    updatedAt: num(r["更新时间"]),
-    sample: !!r["示例"]
-  };
-}
 
 function todoProps(u) {
   var p = {
@@ -135,32 +121,18 @@ function projectProps(u) {
     "示例": { checkbox: !!u.sample }
   };
 }
-function memoProps(u) {
-  return {
-    "标题": { text: clip(u.title, 200) || " " },
-    "内容": { text: clip(u.content, 2000) || " " },
-    "置顶": { checkbox: !!u.pinned },
-    "所属项目": { text: clip(u.projectId, 100) || " " },
-    "本地ID": { text: clip(u.localId, 100) || " " },
-    "创建时间": { number: num(u.createdAt) },
-    "更新时间": { number: num(u.updatedAt) },
-    "示例": { checkbox: !!u.sample }
-  };
-}
 
 export async function pull_data(input, ctx) {
   const res = await Promise.all([
     readAll(DB_TODOS, ctx),
     readAll(DB_NOTES, ctx),
-    readAll(DB_PROJECTS, ctx),
-    readAll(DB_MEMOS, ctx)
+    readAll(DB_PROJECTS, ctx)
   ]);
   return {
     todos: res[0].rows.map(rowToTodo),
     notes: res[1].rows.map(rowToNote),
     projects: res[2].rows.map(rowToProject),
-    memos: res[3].rows.map(rowToMemo),
-    truncated: res[0].truncated || res[1].truncated || res[2].truncated || res[3].truncated,
+    truncated: res[0].truncated || res[1].truncated || res[2].truncated,
     serverTime: Date.now()
   };
 }
@@ -245,27 +217,6 @@ export async function push_changes(input, ctx) {
   for (const rid of take(P.deletes)) {
     try { await ctx.db.deleteRecord({ databaseId: DB_PROJECTS, recordId: rid }); }
     catch (e) { errors.push({ table: "projects", localId: rid, error: errProps(e) }); }
-  }
-
-  const M = input.memos || {};
-  for (const u of take(M.upserts)) {
-    if (!u || !u.localId) { errors.push({ table: "memos", localId: "", error: "missing localId" }); continue; }
-    try {
-      const props = memoProps(u);
-      if (u.rid) {
-        await ctx.db.updateRecord({ databaseId: DB_MEMOS, recordId: u.rid, properties: props });
-        saved.push({ table: "memos", localId: u.localId, rid: u.rid });
-      } else {
-        const r = await ctx.db.addRecord({ databaseId: DB_MEMOS, properties: props });
-        saved.push({ table: "memos", localId: u.localId, rid: r.id });
-      }
-    } catch (e) {
-      errors.push({ table: "memos", localId: u.localId, error: errProps(e) });
-    }
-  }
-  for (const rid of take(M.deletes)) {
-    try { await ctx.db.deleteRecord({ databaseId: DB_MEMOS, recordId: rid }); }
-    catch (e) { errors.push({ table: "memos", localId: rid, error: errProps(e) }); }
   }
 
   return { saved: saved, errors: errors, skipped: skipped, serverTime: Date.now() };

@@ -4,7 +4,7 @@
   "tools": [
     {
       "name": "pull_data",
-      "description": "拉取工作台全部数据（待办、灵感、项目、备忘四张表），用于前端离线缓存与云端双向同步",
+      "description": "拉取工作台全部数据（待办、灵感、项目三张表），用于前端离线缓存与云端双向同步",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -20,15 +20,14 @@
     },
     {
       "name": "push_changes",
-      "description": "批量推送前端变更到数据表（待办/灵感/项目/备忘的新增、更新、删除），返回保存结果与新记录 ID 映射",
+      "description": "批量推送前端变更到数据表（待办/灵感/项目的新增、更新、删除），返回保存结果与新记录 ID 映射",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "todos": { "$ref": "#/$defs/todoOps" },
           "notes": { "$ref": "#/$defs/noteOps" },
-          "projects": { "$ref": "#/$defs/projectOps" },
-          "memos": { "$ref": "#/$defs/memoOps" }
+          "projects": { "$ref": "#/$defs/projectOps" }
         },
         "$defs": {
           "todoOps": {
@@ -99,30 +98,6 @@
               "stage": { "type": "string" },
               "next": { "type": "string" },
               "blocker": { "type": "string" },
-              "createdAt": { "type": "number" },
-              "updatedAt": { "type": "number" },
-              "sample": { "type": "boolean" }
-            }
-          },
-          "memoOps": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "upserts": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/memoRec" } },
-              "deletes": { "type": "array", "maxItems": 60, "items": { "type": "string" } }
-            }
-          },
-          "memoRec": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["localId"],
-            "properties": {
-              "localId": { "type": "string" },
-              "rid": { "type": "string" },
-              "title": { "type": "string" },
-              "content": { "type": "string" },
-              "pinned": { "type": "boolean" },
-              "projectId": { "type": "string" },
               "createdAt": { "type": "number" },
               "updatedAt": { "type": "number" },
               "sample": { "type": "boolean" }
