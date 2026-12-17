@@ -304,6 +304,12 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .kb-ctxmenu button:hover{background:#f1f5f9;color:#334155}
 .kb-ctxmenu button.danger{color:var(--red);margin-top:3px;padding-top:7px;border-top:1px solid var(--line);border-radius:0 0 6px 6px}
 .kb-ctxmenu button.danger:hover{background:var(--red-bg);color:var(--red)}
+.kb-modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.32);z-index:100;display:flex;align-items:center;justify-content:center}
+.kb-modal{width:300px;max-width:92vw;background:#fff;border-radius:12px;box-shadow:0 18px 50px rgba(15,23,42,.22);padding:16px}
+.kb-modal-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:10px}
+.kb-modal-input{width:100%;min-height:38px;font-size:14px}
+.kb-modal-ops{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.tree-rename{flex:1;min-width:0;min-height:26px;font-size:13px;padding:2px 6px;border:1.5px solid var(--blue-600);border-radius:6px;box-shadow:0 0 0 3px rgba(2,132,199,.12);outline:none}
 #view-knowledge.presenting .kb-top-left,#view-knowledge.presenting .kb-crumb{visibility:hidden}
 </style>
 </head>
@@ -480,7 +486,18 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
       <div class="kb-menu kb-ctxmenu" id="kbCtxMenu" hidden>
         <button data-ctx="doc" type="button">📄 新建文档</button>
         <button data-ctx="dir" type="button">📁 新建目录</button>
+        <button data-ctx="rename" type="button">✏️ 重命名</button>
         <button data-ctx="del" type="button" class="danger">🗑 删除</button>
+      </div>
+      <div class="kb-modal-mask" id="kbPromptMask" hidden>
+        <div class="kb-modal">
+          <div class="kb-modal-title" id="kbPromptTitle">新建目录</div>
+          <input type="text" id="kbPromptInput" class="kb-modal-input" placeholder="输入名称">
+          <div class="kb-modal-ops">
+            <button class="btn btn-ghost btn-sm" id="kbPromptCancel" type="button">取消</button>
+            <button class="btn btn-primary btn-sm" id="kbPromptOk" type="button">确定</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -531,6 +548,7 @@ var db=null;
 var state={view:'board',noteFilter:'',editingProject:'',editingTodo:'',docSearch:'',editingDoc:'',viewingDoc:'',docEditor:false,treeFold:{},presenting:false};
 var KB_ME='我';
 var KB_CTX={parent:''};
+var KB_REN='';
 function defaults(){return{todos:[],notes:[],projects:[],docs:[],meta:{sampleCleared:false}}}
 function normalize(d){var o=defaults();d=d||{};['todos','notes','projects','docs'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k]});
   o.meta=Object.assign(o.meta,d.meta||{});
@@ -886,7 +904,10 @@ function treeNode(c,kw,depth){
   if(!show&&!kidHtml)return '';
   var isDir=c.kind==='dir';
   var arrow=kidHtml?'<span class="tw" data-act="tree-toggle" data-key="'+c.id+'">'+(fold?'▸':'▾')+'</span>':'<span class="tw"></span>';
-  return '<div class="tree-node"><button class="tree-row'+(state.viewingDoc===c.id?' active':'')+'" data-act="'+(isDir?'dir-click':'open-doc')+'" data-id="'+c.id+'" style="padding-left:'+(Math.min(depth,6)*16)+'px" type="button">'+arrow+'<span class="tt">'+(isDir?'📁 ':'📄 ')+escapeHtml(c.title)+'</span></button>'+kidHtml+'</div>';
+  var nameHtml=KB_REN===c.id
+    ?'<input class="tree-rename" data-rename="'+c.id+'" value="'+escapeHtml(c.title)+'">'
+    :'<span class="tt">'+(isDir?'📁 ':'📄 ')+escapeHtml(c.title)+'</span>';
+  return '<div class="tree-node"><button class="tree-row'+(state.viewingDoc===c.id?' active':'')+'" data-act="'+(isDir?'dir-click':'open-doc')+'" data-id="'+c.id+'" style="padding-left:'+(Math.min(depth,6)*16)+'px" type="button">'+arrow+nameHtml+'</button>'+kidHtml+'</div>';
 }
 function renderTree(){
   var kw=(state.docSearch||'').toLowerCase();
@@ -1040,20 +1061,80 @@ function pushDocComment(){
   save();queuePush();
 }
 function createDocUnder(pid){
-  var t=prompt('新建文档标题');if(!t||!t.trim())return;
-  var nd=addDoc(t.trim(),'','',pid||'');
-  state.viewingDoc=nd.id;
-  renderTree();renderDocView();
-  toast('文档已创建，可点击「编辑」填写内容');
+  kbPrompt('新建文档','文档标题','',function(t){
+    if(!t)return;
+    var nd=addDoc(t,'','',pid||'');
+    state.viewingDoc=nd.id;
+    renderTree();renderDocView();
+    toast('文档已创建，可点击「编辑」填写内容');
+  });
 }
 function createDirUnder(pid){
-  var t=prompt('新建目录名称');if(!t||!t.trim())return;
-  var now=Date.now();
-  var dir={id:uid(),kind:'dir',title:t.trim(),parent:pid||'',collection:'',author:'',comments:[],followed:false,content:'',createdAt:now,updatedAt:now,sample:false};
-  db.docs.push(dir);opQueue.push({t:'docs',kind:'up',id:dir.id,at:0});
-  state.treeFold[dir.id]=false;
-  save();queuePush();toast('目录已创建 📁');
+  kbPrompt('新建目录','目录名称','',function(t){
+    if(!t)return;
+    var now=Date.now();
+    var dir={id:uid(),kind:'dir',title:t,parent:pid||'',collection:'',author:'',comments:[],followed:false,content:'',createdAt:now,updatedAt:now,sample:false};
+    db.docs.push(dir);opQueue.push({t:'docs',kind:'up',id:dir.id,at:0});
+    state.treeFold[dir.id]=false;
+    save();queuePush();toast('目录已创建 📁');
+  });
 }
+function kbPrompt(title,placeholder,val,cb){
+  var mask=$('#kbPromptMask'),inp=$('#kbPromptInput');
+  if(!mask||!inp){var v0=prompt(title,val);cb(v0==null?null:v0.trim());return}
+  $('#kbPromptTitle').textContent=title;
+  inp.placeholder=placeholder||'';
+  inp.value=val||'';
+  mask.hidden=false;
+  setTimeout(function(){inp.focus();inp.select()},30);
+  var closed=false;
+  function done(ok){
+    if(closed)return;closed=true;
+    mask.hidden=true;
+    inp.onkeydown=null;
+    $('#kbPromptOk').onclick=null;
+    $('#kbPromptCancel').onclick=null;
+    mask.onclick=null;
+    cb(ok?inp.value.trim():null);
+  }
+  $('#kbPromptOk').onclick=function(){done(true)};
+  $('#kbPromptCancel').onclick=function(){done(false)};
+  mask.onclick=function(e){if(e.target===mask)done(false)};
+  inp.onkeydown=function(e){
+    if(e.key==='Enter'){e.preventDefault();done(true)}
+    else if(e.key==='Escape'){e.preventDefault();done(false)}
+  };
+}
+function startRename(id){
+  var nd=docOf(id);if(!nd)return;
+  KB_REN=id;
+  renderTree();
+  var inp=document.querySelector('input[data-rename="'+id+'"]');
+  if(!inp){KB_REN='';return}
+  inp.focus();
+  var v=inp.value;
+  try{inp.setSelectionRange(0,v.length)}catch(err){}
+  var closed=false;
+  function finish(val){
+    if(closed)return;closed=true;
+    KB_REN='';
+    var nv=val==null?'':String(val).trim();
+    var t=docOf(id);
+    if(t&&nv&&nv!==t.title){
+      t.title=nv;touch(t);opQueue.push({t:'docs',kind:'up',id:t.id,at:0});
+      save();queuePush();toast('已重命名为「'+nv+'」');
+    }else renderTree();
+  }
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();finish(inp.value)}
+    else if(e.key==='Escape'){e.preventDefault();finish(null)}
+  });
+  inp.addEventListener('blur',function(){finish(inp.value)});
+}
+document.addEventListener('dblclick',function(e){
+  var row=e.target.closest('.kb-tree .tree-row');
+  if(row&&!row.querySelector('input'))startRename(row.getAttribute('data-id'));
+});
 document.addEventListener('contextmenu',function(e){
   var tree=e.target.closest('.kb-tree');
   var m=$('#kbCtxMenu');
@@ -1079,6 +1160,7 @@ $('#kbCtxMenu').addEventListener('click',function(e){
   var act=b.getAttribute('data-ctx'),pid=KB_CTX.parent||'';
   if(act==='doc')createDocUnder(pid);
   else if(act==='dir')createDirUnder(pid);
+  else if(act==='rename'&&pid)startRename(pid);
   else if(act==='del'&&pid)delDoc(pid);
   this.hidden=true;
 });
