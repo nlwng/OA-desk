@@ -224,21 +224,42 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
   .kb-side{width:100%}
   .kb-collections{flex-direction:row;flex-wrap:wrap}
 }
-/* 知识库视图 */
+/* 知识库视图（SaaS 文档风格） */
+.btn-sm{min-height:32px;padding:5px 12px;font-size:13px;border-radius:8px}
+.kb-topbar{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:9px 14px;margin-bottom:12px;flex-wrap:wrap}
+.kb-app{font-weight:700;font-size:14px;color:var(--teal-700);flex:none}
+.kb-top-left,.kb-top-right{display:flex;align-items:center;gap:8px;flex:none}
+.kb-crumb{flex:1;min-width:140px;text-align:center;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-crumb b{color:var(--ink);font-weight:600}
+.kb-crumb .sep{margin:0 6px;color:#cbd5e1}
+.kb-icon{width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-size:14px;color:#475569;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.kb-icon:hover{border-color:var(--teal-500);color:var(--teal-700)}
+.kb-chipbtn{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px;color:#475569;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;flex:none}
+.kb-chipbtn i{font-style:normal;color:#94a3b8;font-size:11px}
+.kb-chipbtn:hover{border-color:var(--teal-500);color:var(--teal-700)}
+.kb-chipbtn.on{background:var(--teal-50);border-color:var(--teal-500);color:var(--teal-700)}
+.kb-morewrap{position:relative;display:inline-flex}
+.kb-menu{position:absolute;right:0;top:38px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 26px rgba(15,23,42,.14);min-width:168px;padding:6px;z-index:30;display:flex;flex-direction:column}
+.kb-menu button{border:none;background:transparent;text-align:left;padding:8px 10px;border-radius:7px;font-size:13px;cursor:pointer;color:#334155;white-space:nowrap}
+.kb-menu button:hover{background:var(--teal-50)}
+.kb-menu button.danger{color:var(--red)}
 .kb-layout{display:flex;gap:14px;align-items:flex-start}
-.kb-side{width:176px;flex:none;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 10px}
+.kb-side{width:232px;flex:none;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 10px;position:sticky;top:12px}
 .kb-side-title{font-size:12px;font-weight:700;color:var(--muted);padding:0 4px;margin-bottom:8px}
-.kb-collections{display:flex;flex-direction:column;gap:6px}
-.kb-collections .chip{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;border-radius:8px;min-height:34px;padding:6px 10px;font-size:13px;text-align:left}
+.kb-search{width:100%;min-height:34px;font-size:13px;margin-bottom:8px}
+.kb-tree{max-height:calc(100vh - 250px);overflow-y:auto;display:flex;flex-direction:column;gap:1px}
+.tree-row{display:flex;align-items:center;gap:5px;width:100%;border:none;background:transparent;text-align:left;padding:6px 8px;border-radius:8px;font-size:13.5px;color:#334155;cursor:pointer;min-height:31px}
+.tree-row:hover{background:var(--teal-50)}
+.tree-row.active{background:var(--teal-50);color:var(--teal-700);font-weight:600}
+.tree-row .tw{width:13px;flex:none;font-size:10px;color:#94a3b8;border:none;background:transparent;cursor:pointer;padding:0;font-family:inherit}
+.tree-row .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tree-row b{font-size:11px;color:#94a3b8;font-weight:500;flex:none}
+.tree-group .tt{font-weight:600}
 .kb-main{flex:1;min-width:0}
-.kb-toolbar{margin:0 0 10px}
-.doc-card .doc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.doc-card .doc-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.doc-ops{margin-left:auto;display:flex;gap:6px;flex:none}
-.doc-preview{font-size:13px;color:var(--muted);margin:6px 0 2px;white-space:pre-wrap}
-.doc-view .doc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.doc-view .doc-head .op-btn{margin-left:auto}
-.md-body{line-height:1.75;font-size:14px;overflow-wrap:break-word}
+.doc-page{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 26px 26px}
+.doc-page h1{font-size:21px;font-weight:800;margin-bottom:6px}
+.doc-meta{font-size:12px;color:#94a3b8;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.md-body{line-height:1.8;font-size:14.5px;overflow-wrap:break-word}
 .md-body h2,.md-body h3,.md-body h4,.md-body h5{margin:14px 0 8px}
 .md-body pre{background:#f1f5f9;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow:auto;font-size:13px}
 .md-body code{background:#f1f5f9;border-radius:4px;padding:1px 5px;font-size:13px}
@@ -247,6 +268,25 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .md-body ul,.md-body ol{padding-left:22px;margin:6px 0}
 .md-body img{max-width:100%;border-radius:8px;margin:6px 0;border:1px solid var(--line)}
 .md-body hr{border:none;border-top:1px solid var(--line);margin:12px 0}
+.md-body mark{background:#fef08a;padding:0 3px;border-radius:3px}
+.md-body u{text-decoration:underline;text-underline-offset:3px}
+.md-innote{position:relative;border-bottom:2px dashed #f59e0b;background:#fffbeb;cursor:pointer}
+.md-innote-u{display:none;position:absolute;left:0;bottom:calc(100% + 4px);background:#0f172a;color:#fff;font-size:12px;border-radius:6px;padding:3px 9px;white-space:nowrap;z-index:5}
+.md-innote:hover .md-innote-u{display:inline-block}
+.md-cmt-row{display:flex;align-items:flex-start;gap:10px;margin:4px 0}
+.md-cmt-row>p{flex:1;min-width:0;margin:0}
+.md-cmt{flex:none;font-size:11.5px;color:var(--blue-700);background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:2px 9px;cursor:default;white-space:nowrap;margin-top:2px}
+.doc-comments{margin-top:20px;border-top:1px dashed var(--line);padding-top:10px}
+.doc-comments h4{font-size:13px;color:var(--muted);margin-bottom:6px}
+.doc-comment{display:flex;gap:8px;padding:7px 0;font-size:13px;align-items:baseline}
+.doc-comment .who{flex:none;font-weight:600;color:var(--teal-700)}
+.doc-comment .txt{flex:1;min-width:0;word-break:break-all}
+.doc-comment .when{margin-left:auto;flex:none;font-size:11px;color:#cbd5e1}
+#docCommentBar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:99px;box-shadow:0 8px 30px rgba(15,23,42,.18);padding:7px 7px 7px 16px;z-index:60;width:min(560px,92vw)}
+#docCommentBar input{flex:1;min-width:0;border:none;outline:none;font-size:13.5px;background:transparent;padding:0}
+#docCommentBar .btn{min-height:34px;padding:6px 16px;border-radius:99px}
+#view-knowledge.presenting .kb-side{display:none}
+#view-knowledge.presenting .kb-top-left,#view-knowledge.presenting .kb-crumb{visibility:hidden}
 </style>
 </head>
 <body>
@@ -374,33 +414,56 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 
     <!-- 知识库 -->
     <section id="view-knowledge" hidden>
-      <div hidden id="docView"></div>
-      <div class="kb-layout">
-        <aside class="kb-side">
-          <div class="kb-side-title">📁 文集</div>
-          <div class="kb-collections" id="docCollections"></div>
-        </aside>
-        <div class="kb-main">
-          <div class="form-row kb-toolbar">
-            <input class="grow" id="docSearch" placeholder="搜索标题 / 内容 / 文集…" type="text">
-            <button class="btn btn-primary" id="docNewBtn" type="button">＋ 新建文档</button>
+      <div class="kb-topbar">
+        <div class="kb-top-left">
+          <span class="kb-app">📚 知识库管理</span>
+          <button class="btn btn-primary btn-sm" id="docNewBtn" type="button">＋ 新建</button>
+          <button class="btn btn-ghost btn-sm" id="docImportBtn" type="button">⬆ 导入</button>
+        </div>
+        <div class="kb-crumb" id="docCrumb">全部文档</div>
+        <div class="kb-top-right">
+          <button class="kb-icon" id="docSearchBtn" type="button" title="搜索">🔍</button>
+          <button class="kb-icon" id="docHelpBtn" type="button" title="语法帮助">?</button>
+          <button class="kb-chipbtn" id="docEditBtn" type="button" hidden>✏️ 编辑<i>10人在线</i></button>
+          <button class="kb-chipbtn" id="docPresentBtn" type="button" hidden>📽 演示</button>
+          <button class="kb-chipbtn" id="docFollowBtn" type="button" hidden>☆ 未关注</button>
+          <div class="kb-morewrap">
+            <button class="kb-icon" id="docMoreBtn" type="button" hidden title="更多操作">⋯</button>
+            <div class="kb-menu" id="docMoreMenu" hidden>
+              <button data-act="doc-export" type="button">⬇ 导出 Markdown</button>
+              <button data-act="doc-delete" type="button" class="danger">🗑 删除文档</button>
+            </div>
           </div>
-          <div id="docList"></div>
         </div>
       </div>
-      <div class="card" id="docEditorCard" hidden>
-        <h2 class="card-title" id="docFormTitle">新建文档</h2>
-        <form class="form-row" id="docForm">
-          <input class="grow" id="docTitle" placeholder="文档标题（必填）" required type="text">
-          <input id="docCollection" list="collectionList" placeholder="所属文集，如：运维手册" type="text">
-          <datalist id="collectionList"></datalist>
-          <button class="btn btn-primary" id="docSubmit" type="submit">保存</button>
-          <button class="btn btn-ghost" id="docImgBtn" type="button">🖼 插入图片</button>
-          <button class="btn btn-ghost" hidden id="docCancel" type="button">取消编辑</button>
-          <textarea id="docContent" placeholder="Markdown 内容…支持标题 / 列表 / 粗体 / 代码块 / 引用 / 链接；可直接粘贴截图或点「插入图片」" rows="8"></textarea>
-        </form>
-        <input type="file" id="docImageFile" accept="image/*" multiple hidden>
+      <div class="kb-layout">
+        <aside class="kb-side">
+          <div class="kb-side-title">页面树</div>
+          <input id="docSearch" type="text" placeholder="搜索页面…" class="kb-search">
+          <div class="kb-tree" id="docTree"></div>
+        </aside>
+        <div class="kb-main">
+          <div hidden id="docView"></div>
+          <div class="card" id="docEditorCard" hidden>
+            <h2 class="card-title" id="docFormTitle">新建文档</h2>
+            <form class="form-row" id="docForm">
+              <input class="grow" id="docTitle" placeholder="文档标题（必填）" required type="text">
+              <input id="docCollection" list="collectionList" placeholder="所属文集，如：技术运营" type="text">
+              <datalist id="collectionList"></datalist>
+              <button class="btn btn-primary" id="docSubmit" type="submit">保存</button>
+              <button class="btn btn-ghost" id="docImgBtn" type="button">🖼 插入图片</button>
+              <button class="btn btn-ghost" hidden id="docCancel" type="button">取消编辑</button>
+              <textarea id="docContent" placeholder="Markdown 内容…标题 / 列表 / 粗体 / 代码块 / 引用 / 链接 / 图片粘贴；富文本：==高亮==、++下划线++、[[批注人|行内批注]]、行尾((评论人|评论))" rows="10"></textarea>
+            </form>
+            <input type="file" id="docImageFile" accept="image/*" multiple hidden>
+          </div>
+        </div>
       </div>
+      <div id="docCommentBar" hidden>
+        <input id="docCommentInput" type="text" placeholder="写评论，回车发送…">
+        <button class="btn btn-primary" id="docCommentSend" type="button">发送</button>
+      </div>
+      <input type="file" id="docImportFile" accept=".md,.markdown,.txt,.json" multiple hidden>
     </section>
 
     <div class="foot-tip">纯本地单文件应用 · 打开即用、断网可用 · 数据自动保存，并通过资料库云端双向同步 · 建议定期导出备份</div>
@@ -447,14 +510,15 @@ var K2P={high:'高',mid:'中',low:'低'};
 /* ================= 数据层（localStorage） ================= */
 var LS='oaDeskDataV1';
 var db=null;
-var state={view:'board',noteFilter:'',editingProject:'',editingTodo:'',docFilter:'',docSearch:'',editingDoc:'',viewingDoc:''};
+var state={view:'board',noteFilter:'',editingProject:'',editingTodo:'',docSearch:'',editingDoc:'',viewingDoc:'',docEditor:false,treeFold:{},presenting:false};
+var KB_ME='我';
 function defaults(){return{todos:[],notes:[],projects:[],docs:[],meta:{sampleCleared:false}}}
 function normalize(d){var o=defaults();d=d||{};['todos','notes','projects','docs'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k]});
   o.meta=Object.assign(o.meta,d.meta||{});
   o.todos.forEach(function(t){t.id=t.id||uid();t.due=t.due||today();t.priority=ORD[t.priority]!=null?t.priority:'mid';t.postponed=t.postponed||0;t.updatedAt=t.updatedAt||Date.now();t.createdAt=t.createdAt||Date.now();t.doneAt=t.done?t.doneAt||null:null;t.sample=!!t.sample;t.projectId=t.projectId||'';t.content=(t.content||'').trim()});
   o.notes.forEach(function(n){n.id=n.id||uid();n.tags=Array.isArray(n.tags)?n.tags:[];n.updatedAt=n.updatedAt||Date.now();n.createdAt=n.createdAt||Date.now();n.sample=!!n.sample});
   o.projects.forEach(function(p){p.id=p.id||uid();['name','stage','next','blocker'].forEach(function(k){p[k]=(p[k]||'').trim()});if(!p.name)p.name='未命名项目';p.updatedAt=p.updatedAt||Date.now();p.createdAt=p.createdAt||Date.now();p.sample=!!p.sample});
-  o.docs.forEach(function(d){d.id=d.id||uid();['title','collection'].forEach(function(k){d[k]=(d[k]||'').trim()});d.content=d.content||'';d.updatedAt=d.updatedAt||Date.now();d.createdAt=d.createdAt||Date.now();d.sample=!!d.sample});
+  o.docs.forEach(function(d){d.id=d.id||uid();['title','collection','parent','author'].forEach(function(k){d[k]=(d[k]||'').trim()});d.content=d.content||'';d.comments=Array.isArray(d.comments)?d.comments:[];d.followed=!!d.followed;d.updatedAt=d.updatedAt||Date.now();d.createdAt=d.createdAt||Date.now();d.sample=!!d.sample});
   return o}
 function loadDb(){try{var raw=localStorage.getItem(LS);if(!raw)return null;return normalize(JSON.parse(raw))}catch(e){return null}}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(db))}catch(e){toast('本地保存失败：浏览器存储不可用')}}
@@ -480,8 +544,11 @@ function seedSample(){
     {id:'n1',text:'周报自动化：把磁盘检查日志汇总成表格，每周一自动发送。',tags:['自动化','运维'],sample:true,createdAt:now-3600000,updatedAt:now-3600000},
     {id:'n2',text:'产品灵感：给工作台加一个「今日焦点」模式，只看逾期和卡点。',tags:['产品','灵感'],sample:true,createdAt:now-7200000,updatedAt:now-7200000}];
   d.docs=[
-    {id:'k1',title:'fpsync 跨网段传输排障',content:'# fpsync 跨网段传输排障\n\n## 常见问题\n\n- **SSH 免密失败**：检查目标机 authorized_keys 与跨网段路由\n- **rsync error code 11**：多半是目标盘空间不足，先 df -h 确认\n\n## 标准流程\n\n```\nfpsync -n 8 /data2/vlm/ remote:/data2/vlm/\n```\n\n> 兜底策略：parent 推送失败后，控制机本地直接执行 fpsync。',collection:'运维手册',sample:true,createdAt:now,updatedAt:now},
-    {id:'k2',title:'磁盘检查 Playbook 要点',content:'# 磁盘检查 Playbook 要点\n\n1. 阈值 **大于 80%** 才输出到日志\n2. 只显示错误与异常，过滤 PLAY RECAP\n\n涉及文件：\n\n- check_data.yaml\n- check_dirsize.yaml',collection:'运维手册',sample:true,createdAt:now-86400000,updatedAt:now-86400000}];
+    {id:'k1',title:'文档编制目的',content:'## 1. 编制目的\n\n本文档用于统一 ==开发流程规范==，明确各阶段交付物与责任人，作为团队协作的基准参考。\n\n++新同事请先通读全文再动手++，遇到歧义以本文档为准。\n\n本方案由 [[李大善|补充：需与 Q4 OKR 对齐]] 评审通过后生效。',collection:'技术运营',parent:'',author:'李圆圆',comments:[{user:'高建华',text:'目录结构下周同步更新到共享盘',at:now-7200000}],sample:true,createdAt:now-86400000*3,updatedAt:now-86400000*2},
+    {id:'k2',title:'项目概述',content:'## 项目背景\n\n数据迁移工具覆盖 GPU 集群节点间 VLM 数据分发场景。\n\n- **控制机**：gdsg-gpu-28-16\n- **数据路径**：/data2/vlm/\n- **目标网段**：11.199.100.x\n\n((高建华|补充容量规划数据))',collection:'技术运营',parent:'k1',author:'李圆圆',comments:[],sample:true,createdAt:now-86400000*2,updatedAt:now-86400000},
+    {id:'k3',title:'开发流程规划',content:'# 1 开发计划\n\n## 1.1 概念术语描述\n\n- **裂变传输**：一台控制机将数据并行分发至多台目标节点\n- **兜底策略**：[[李大善|建议补充时序图]] parent 推送失败后，控制机本地直接执行 fpsync\n- **错误码 11**：rsync 文件 IO 错误，多数为目标盘空间不足\n\n## 1.2 里程碑\n\n1. 需求冻结\n2. 联调测试 ==本周内完成==\n3. 上线评审\n\n## 2. 总体设计\n\n```\nfpsync -n 8 /data2/vlm/ remote:/data2/vlm/\n```\n\n> 磁盘使用率 >80% 触发告警日志。((王运维|阈值来源：check_data.yaml))\n\n++本节待架构组会签++',collection:'技术运营',parent:'k1',author:'李圆圆',comments:[{user:'高建华',text:'2.1 节设计图我下午补上',at:now-3600000}],sample:true,createdAt:now-86400000,updatedAt:now},
+    {id:'k4',title:'fpsync 跨网段传输排障',content:'# fpsync 跨网段传输排障\n\n## 常见问题\n\n- **SSH 免密失败**：检查目标机 authorized_keys 与跨网段路由\n- **rsync error code 11**：目标盘空间不足，先 df -h 确认\n\n## 标准流程\n\n```\nfpsync -n 8 /data2/vlm/ remote:/data2/vlm/\n```\n\n> 兜底策略：parent 推送失败后，控制机本地直接执行 fpsync。',collection:'运维手册',parent:'',author:KB_ME,comments:[],sample:true,createdAt:now-86400000,updatedAt:now-86400000},
+    {id:'k5',title:'磁盘检查 Playbook 要点',content:'# 磁盘检查 Playbook 要点\n\n1. 阈值 **大于 80%** 才输出到日志\n2. 只显示错误与异常，过滤 PLAY RECAP\n\n涉及文件：\n\n- check_data.yaml\n- check_dirsize.yaml',collection:'运维手册',parent:'',author:KB_ME,comments:[],sample:true,createdAt:now-86400000*2,updatedAt:now-86400000*2}];
   return d;
 }
 
@@ -606,7 +673,7 @@ function carryOver(){
 
 /* ================= 渲染 ================= */
 function emptyBox(msg){return '<div class="empty">'+msg+'<'+'/div>'}
-function renderAll(){renderNav();renderFocus();renderBoard();renderTodos();renderNotes();renderProjects();renderDocs();renderReview()}
+function renderAll(){renderNav();renderFocus();renderBoard();renderTodos();renderNotes();renderProjects();renderKnowledge();renderReview()}
 function renderNav(){
   var t=today();var n=db.todos.filter(function(x){return !x.done&&x.due<=t}).length;
   var b=$('#navTodoBadge');b.textContent=n;b.hidden=!n;
@@ -723,6 +790,9 @@ function renderMD(src){
     t=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     t=t.replace(/`([^`]+)`/g,'<code>$1<'+'/code>');
     t=t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,'<img src="$2" alt="$1">');
+    t=t.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,'<span class="md-innote"><span class="md-innote-t">$2<'+'/span><span class="md-innote-u">$1<'+'/span><'+'/span>');
+    t=t.replace(/==([^=]+)==/g,'<mark>$1</mark>');
+    t=t.replace(/\+\+([^+]+)\+\+/g,'<u>$1<'+'/u>');
     t=t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1<'+'/strong>');
     t=t.replace(/\*([^*]+)\*/g,'<em>$1<'+'/em>');
     t=t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1<'+'/a>');
@@ -742,61 +812,136 @@ function renderMD(src){
     var q=ln.match(/^>\s?(.*)/);
     if(q){closeList();out.push('<blockquote>'+inline(q[1])+'<'+'/blockquote>');continue}
     if(!ln.trim()){closeList();continue}
-    closeList();out.push('<p>'+inline(ln)+'<'+'/p>');
+    closeList();
+    var cm=ln.match(/\s*\(\(([^|)]+)\|([^)]+)\)\)\s*$/);
+    var body=cm?ln.replace(/\s*\(\([^)]*\)\)\s*$/,''):ln;
+    var seg='<p>'+inline(body)+'<'+'/p>';
+    if(cm)seg='<div class="md-cmt-row">'+seg+'<span class="md-cmt" title="'+escapeHtml(cm[2])+'">💬 '+escapeHtml(cm[1])+'<'+'/span><'+'/div>';
+    out.push(seg);
   }
   if(inCode)out.push('<pre><code>'+escapeHtml(codeBuf.join('\n'))+'<'+'/code><'+'/pre>');
   closeList();
   return out.join('');
 }
 function docOf(id){return db.docs.find(function(c){return c.id===id})}
-function renderDocs(){
-  var cols={};
-  db.docs.forEach(function(c){var k=c.collection||'';if(k)cols[k]=(cols[k]||0)+1});
-  var colNames=Object.keys(cols).sort();
-  var cl=$('#docCollections');
-  if(cl)cl.innerHTML=safeEscapeHtml('<button class="chip'+(state.docFilter===''?' active':'')+'" data-act="filter-doc" data-col="">全部 <b>'+db.docs.length+'<'+'/b><'+'/button>'+
-    colNames.map(function(k){return '<button class="chip'+(state.docFilter===k?' active':'')+'" data-act="filter-doc" data-col="'+escapeHtml(k)+'">📁 '+escapeHtml(k)+' <b>'+cols[k]+'<'+'/b><'+'/button>'}).join(''));
-  var dl=document.getElementById('collectionList');
-  if(dl)dl.innerHTML=safeEscapeHtml(colNames.map(function(k){return '<option value="'+escapeHtml(k)+'">'}).join(''));
-  var kw=(state.docSearch||'').toLowerCase();
-  var list=db.docs.filter(function(c){return (!state.docFilter||c.collection===state.docFilter)&&(!kw||(c.title+' '+c.content+' '+c.collection).toLowerCase().indexOf(kw)>=0)});
-  list.sort(function(a,b){return b.updatedAt-a.updatedAt});
-  $('#docList').innerHTML=safeEscapeHtml(list.length?list.map(function(c){
-    var pv=c.content.replace(/!\[[^\]]*\]\([^)]*\)/g,'[图片]').replace(/[#>*`]|\n+/g,' ').trim().slice(0,60);
-    return '<div class="card doc-card"><div class="doc-head"><b>'+escapeHtml(c.title)+'<'+'/b>'+
-      (c.collection?'<span class="tag">📁 '+escapeHtml(c.collection)+'<'+'/span>':'')+
-      '<span class="doc-ops">'+
-      '<button class="op-btn" data-act="view-doc" data-id="'+c.id+'" type="button">查看<'+'/button>'+
-      '<button class="op-btn" data-act="edit-doc" data-id="'+c.id+'" type="button">编辑<'+'/button>'+
-      '<button class="op-btn del" data-act="del-doc" data-id="'+c.id+'" type="button">删除<'+'/button>'+
-      '<'+'/span><'+'/div>'+
-      '<div class="doc-preview">'+escapeHtml(pv)+(c.content.replace(/\s/g,'').length>60?'…':'')+'<'+'/div>'+
-      '<div class="mini-time">更新于 '+fmtTime(c.updatedAt)+'<'+'/div><'+'/div>';
-  }).join(''):emptyBox('没有文档，写第一篇吧 📝'));
+function docHit(c,kw){return ((c.title||'')+' '+(c.content||'')).toLowerCase().indexOf(kw)>=0}
+function subtreeHit(c,kw){
+  if(docHit(c,kw))return true;
+  return db.docs.some(function(x){return x.parent===c.id&&subtreeHit(x,kw)});
 }
-function addDoc(title,content,collection){
+function docCrumbOf(c){
+  var chain=[c.title],cur=c,guard=0;
+  while(cur.parent&&guard++<20){var p=docOf(cur.parent);if(!p)break;chain.unshift(p.title);cur=p}
+  if(c.collection)chain.unshift('📁 '+c.collection);
+  return chain;
+}
+function fmtCNDate(ts){var d=new Date(ts);return d.getFullYear()+'年'+pad2(d.getMonth()+1)+'月'+d.getDate()+'日'}
+function treeNode(c,kw,depth){
+  var kids=db.docs.filter(function(x){return x.parent===c.id});
+  var show=kw?subtreeHit(c,kw):true;
+  var fold=state.treeFold[c.id]&&!kw;
+  var kidHtml='';
+  if(kids.length){
+    var inner=kids.map(function(x){return treeNode(x,kw,depth+1)}).join('');
+    if(inner)kidHtml='<div class="tree-children"'+(fold?' hidden':'')+'>'+inner+'</div>';
+  }
+  if(!show&&!kidHtml)return '';
+  var arrow=kidHtml?'<span class="tw" data-act="tree-toggle" data-key="'+c.id+'">'+(fold?'▸':'▾')+'</span>':'<span class="tw"></span>';
+  return '<div class="tree-node"><button class="tree-row'+(state.viewingDoc===c.id?' active':'')+'" data-act="open-doc" data-id="'+c.id+'" style="padding-left:'+(Math.min(depth,6)*16)+'px" type="button">'+arrow+'<span class="tt">📄 '+escapeHtml(c.title)+'</span></button>'+kidHtml+'</div>';
+}
+function renderTree(){
+  var kw=(state.docSearch||'').toLowerCase();
+  var groups={};
+  db.docs.forEach(function(c){var k=c.collection||'未分类';(groups[k]=groups[k]||[]).push(c)});
+  var names=Object.keys(groups).sort(function(a,b){return a.localeCompare(b,'zh')});
+  var html=names.map(function(g){
+    var arr=groups[g];
+    var top=arr.filter(function(c){return !c.parent||!docOf(c.parent)});
+    var inner=top.map(function(c){return treeNode(c,kw,1)}).join('');
+    if(!inner)return '';
+    var foldG=state.treeFold['col:'+g]&&!kw;
+    return '<button class="tree-row tree-group" data-act="tree-toggle" data-key="col:'+escapeHtml(g)+'" type="button"><span class="tw">'+(foldG?'▸':'▾')+'</span><span class="tt">📁 '+escapeHtml(g)+'</span><b>'+arr.length+'</b></button>'+
+      '<div class="tree-children"'+(foldG?' hidden':'')+'>'+inner+'</div>';
+  }).join('');
+  var el=$('#docTree');if(el)el.innerHTML=safeEscapeHtml(html||emptyBox('还没有文档'));
+}
+function renderKbTopbar(){
+  var c=docOf(state.viewingDoc),has=!!c,pr=state.presenting;
+  $('#docSearchBtn').hidden=pr;$('#docHelpBtn').hidden=pr;
+  $('#docEditBtn').hidden=!has||pr;
+  $('#docFollowBtn').hidden=!has||pr;
+  $('#docMoreBtn').hidden=!has||pr;
+  $('#docMoreMenu').hidden=true;
+  $('#docPresentBtn').hidden=!has;
+  var pb=$('#docPresentBtn');
+  pb.innerHTML=pr?'✕ 退出演示':'📽 演示';
+  pb.classList.toggle('on',pr);
+  if(has&&!pr){
+    var fb=$('#docFollowBtn');
+    fb.textContent=c.followed?'★ 已关注':'☆ 未关注';
+    fb.classList.toggle('on',!!c.followed);
+  }
+  var cr=$('#docCrumb');
+  if(pr)cr.textContent='';
+  else if(!has)cr.innerHTML=safeEscapeHtml('全部文档');
+  else cr.innerHTML=safeEscapeHtml(docCrumbOf(c).map(function(x,i,a){return i===a.length-1?'<b>'+escapeHtml(x)+'</b>':escapeHtml(x)}).join('<span class="sep">›</span>'));
+}
+function renderDocView(){
+  $('#view-knowledge').classList.toggle('presenting',!!state.presenting);
+  renderKbTopbar();
+  var v=$('#docView'),card=$('#docEditorCard');
+  card.hidden=!state.docEditor;
+  var bar=$('#docCommentBar');
+  bar.hidden=state.docEditor||!state.viewingDoc;
+  if(state.docEditor){v.hidden=true;return}
+  var c=docOf(state.viewingDoc);
+  if(!c){v.hidden=false;v.innerHTML=safeEscapeHtml('<div class="doc-page"><div class="hint">从左侧页面树选择一篇文档，或点顶部「＋ 新建」开始写作 ✍️<'+'/div><'+'/div>');return}
+  var words=(c.content||'').replace(/\s/g,'').length;
+  var cmts=c.comments||[];
+  v.hidden=false;
+  v.innerHTML=safeEscapeHtml('<div class="doc-page"><h1>'+escapeHtml(c.title)+'<'+'/h1>'+
+    '<div class="doc-meta">'+(c.author?escapeHtml(c.author)+' 于 ':'更新于 ')+'<b>'+fmtCNDate(c.updatedAt)+'</b> 修改 · '+words+' 字'+(c.followed?' · ★ 已关注':'')+'<'+'/div>'+
+    '<div class="md-body">'+renderMD(c.content)+'<'+'/div>'+
+    (cmts.length?'<div class="doc-comments"><h4>评论（'+cmts.length+'）<'+'/h4>'+cmts.map(function(m){return '<div class="doc-comment"><span class="who">'+escapeHtml(m.user)+'<'+'/span><span class="txt">'+escapeHtml(m.text)+'<'+'/span><span class="when">'+fmtTime(m.at)+'<'+'/span><'+'/div>'}).join('')+'<'+'/div>':'')+
+    '<'+'/div>');
+}
+function renderKnowledge(){
+  if(!docOf(state.viewingDoc)){
+    var first=db.docs.slice().sort(function(a,b){return a.title.localeCompare(b.title,'zh')})[0];
+    state.viewingDoc=first?first.id:'';
+  }
+  renderTree();renderDocView();
+}
+function addDoc(title,content,collection,parent){
   var now=Date.now();
-  var c={id:uid(),title:title,content:content,collection:collection,createdAt:now,updatedAt:now,sample:false};
+  var c={id:uid(),title:title,content:content,collection:collection||'',parent:parent||'',author:KB_ME,comments:[],followed:false,createdAt:now,updatedAt:now,sample:false};
   db.docs.push(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});
-  save();queuePush();
+  save();queuePush();return c;
 }
 function delDoc(id){
   var c=docOf(id);if(!c)return;
-  if(!confirm('删除文档「'+c.title+'」？'))return;
+  if(!confirm('删除文档「'+c.title+'」？其子页面将上移一级。'))return;
   if(c.rid)opQueue.push({t:'docs',kind:'del',rid:c.rid,at:0});
   db.docs=db.docs.filter(function(x){return x.id!==id});
+  db.docs.forEach(function(x){if(x.parent===id){x.parent=c.parent||'';touch(x);opQueue.push({t:'docs',kind:'up',id:x.id,at:0})}});
   if(state.editingDoc===id)cancelEditDoc();
-  if(state.viewingDoc===id)closeDocView();
+  if(state.viewingDoc===id)state.viewingDoc='';
   save();queuePush();toast('文档已删除');
+}
+function viewDoc(id){
+  var c=docOf(id);if(!c)return;
+  if(state.docEditor)cancelEditDoc();
+  state.viewingDoc=id;
+  renderTree();renderDocView();
+  window.scrollTo({top:0});
 }
 function startEditDoc(id){
   var c=docOf(id);if(!c)return;
-  state.editingDoc=id;closeDocView();
-  $('#docEditorCard').hidden=false;
+  state.editingDoc=id;state.docEditor=true;state.presenting=false;
   $('#docTitle').value=c.title;$('#docCollection').value=c.collection;$('#docContent').value=c.content;
   $('#docFormTitle').textContent='编辑文档';$('#docSubmit').textContent='保存修改';$('#docCancel').hidden=false;
-  switchView('knowledge');
-  $('#docTitle').scrollIntoView({behavior:'smooth',block:'center'});
+  renderTree();renderDocView();
+  $('#docEditorCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function resetDocForm(){
   state.editingDoc='';
@@ -804,26 +949,53 @@ function resetDocForm(){
 }
 function openDocEditor(){
   resetDocForm();
-  closeDocView();
-  $('#docEditorCard').hidden=false;
-  $('#docFormTitle').scrollIntoView({behavior:'smooth',block:'center'});
+  state.docEditor=true;
+  renderDocView();
+  $('#docEditorCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function cancelEditDoc(){
   resetDocForm();
+  state.docEditor=false;
   var card=$('#docEditorCard');if(card)card.hidden=true;
+  renderDocView();
 }
-function viewDoc(id){
-  var c=docOf(id);if(!c)return;
-  state.viewingDoc=id;
-  $('#docView').innerHTML=safeEscapeHtml('<div class="card doc-view"><div class="doc-head"><b>'+escapeHtml(c.title)+'<'+'/b>'+
-    (c.collection?'<span class="tag">📁 '+escapeHtml(c.collection)+'<'+'/span>':'')+
-    '<button class="op-btn" data-act="close-doc" type="button">关闭<'+'/button><'+'/div>'+
-    '<div class="md-body">'+renderMD(c.content)+'<'+'/div><'+'/div>');
-  $('#docView').hidden=false;
-  $('#docView').scrollIntoView({behavior:'smooth',block:'start'});
+function exportDocMd(){
+  var c=docOf(state.viewingDoc);if(!c)return;
+  var blob=new Blob([c.content||''],{type:'text/markdown;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=c.title+'.md';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},3000);
+  toast('已导出 Markdown');
 }
-function closeDocView(){state.viewingDoc='';var v=$('#docView');if(v){v.hidden=true;v.innerHTML=''}}
-function setDocFilter(k){state.docFilter=k;renderDocs()}
+function importDocFiles(files){
+  var n=0;
+  Array.prototype.forEach.call(files,function(f){
+    var r=new FileReader();
+    r.onload=function(){
+      if(/\.json$/i.test(f.name)){
+        try{
+          var obj=JSON.parse(r.result);
+          var arr=Array.isArray(obj)?obj:((obj.data&&obj.data.docs)||[]);
+          arr.forEach(function(x){if(x&&x.title){addDoc(String(x.title).slice(0,200),x.content||'',x.collection||'',x.parent||'');n++}});
+        }catch(e){toast('JSON 解析失败');return}
+      }else{
+        addDoc(f.name.replace(/\.(md|markdown|txt)$/i,'').slice(0,200),String(r.result),'','');
+        n++;
+      }
+      toast('已导入 '+n+' 个文档 📥');
+    };
+    r.readAsText(f);
+  });
+}
+function pushDocComment(){
+  var c=docOf(state.viewingDoc);if(!c)return;
+  var t=$('#docCommentInput').value.trim();if(!t)return;
+  c.comments=c.comments||[];
+  c.comments.push({user:KB_ME,text:t,at:Date.now()});
+  touch(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});
+  $('#docCommentInput').value='';
+  save();queuePush();
+}
 function compressDocImage(file,cb){
   var r=new FileReader();
   r.onload=function(){
@@ -1051,6 +1223,7 @@ function doImport(obj){
 
 /* ================= 事件绑定 ================= */
 document.addEventListener('click',function(e){
+  if(!e.target.closest('.kb-morewrap')){var mm=$('#docMoreMenu');if(mm&&!mm.hidden)mm.hidden=true}
   var nav=e.target.closest('[data-view]');
   if(nav){switchView(nav.getAttribute('data-view'));return}
   var act=e.target.closest('[data-act]');
@@ -1065,11 +1238,10 @@ document.addEventListener('click',function(e){
   else if(a==='del-todo')delTodo(id);
   else if(a==='del-note')delNote(id);
   else if(a==='filter-tag')setTagFilter(act.getAttribute('data-tag'));
-  else if(a==='filter-doc')setDocFilter(act.getAttribute('data-col')||'');
-  else if(a==='view-doc')viewDoc(id);
-  else if(a==='close-doc')closeDocView();
-  else if(a==='edit-doc')startEditDoc(id);
-  else if(a==='del-doc')delDoc(id);
+  else if(a==='open-doc')viewDoc(id);
+  else if(a==='tree-toggle'){var tk=act.getAttribute('data-key');state.treeFold[tk]=!state.treeFold[tk];renderTree()}
+  else if(a==='doc-export'){exportDocMd()}
+  else if(a==='doc-delete'){if(state.viewingDoc)delDoc(state.viewingDoc)}
   else if(a==='edit-project')startEditProject(id);
   else if(a==='del-project')delProject(id);
   else if(a==='unblock'){var p=projectOf(id);if(p){p.blocker='';touch(p);opQueue.push({t:'projects',kind:'up',id:id,at:0});save();queuePush();toast('卡点已解除 💪')}}
@@ -1120,7 +1292,7 @@ $('#docForm').addEventListener('submit',function(e){
   var btn=$('#docSubmit');btn.disabled=true;setTimeout(function(){btn.disabled=false},400);
   if(state.editingDoc){
     var c=docOf(state.editingDoc);
-    if(c){c.title=title;c.content=content;c.collection=collection;touch(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});toast('文档已更新')}
+    if(c){c.title=title;c.content=content;c.collection=collection;c.author=KB_ME;touch(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});toast('文档已更新')}
   }else{
     addDoc(title,content,collection);
     toast('已保存文档 📝');
@@ -1128,8 +1300,28 @@ $('#docForm').addEventListener('submit',function(e){
   cancelEditDoc();save();queuePush();
 });
 $('#docCancel').addEventListener('click',cancelEditDoc);
-$('#docSearch').addEventListener('input',function(){state.docSearch=this.value.trim();renderDocs()});
+$('#docSearch').addEventListener('input',function(){state.docSearch=this.value.trim();renderTree()});
 $('#docNewBtn').addEventListener('click',openDocEditor);
+$('#docImportBtn').addEventListener('click',function(){$('#docImportFile').click()});
+$('#docImportFile').addEventListener('change',function(e){
+  var fs=e.target.files;if(fs&&fs.length)importDocFiles(fs);
+  e.target.value='';
+});
+$('#docSearchBtn').addEventListener('click',function(){$('#docSearch').focus()});
+$('#docHelpBtn').addEventListener('click',function(){toast('语法：==高亮== · ++下划线++ · [[批注人|行内批注]] · 段落行尾((评论人|评论)) · 标准Markdown均支持')});
+$('#docEditBtn').addEventListener('click',function(){if(state.viewingDoc)startEditDoc(state.viewingDoc)});
+$('#docPresentBtn').addEventListener('click',function(){state.presenting=!state.presenting;renderKnowledge()});
+$('#docFollowBtn').addEventListener('click',function(){
+  var c=docOf(state.viewingDoc);if(!c)return;
+  c.followed=!c.followed;touch(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});
+  save();queuePush();
+});
+$('#docMoreBtn').addEventListener('click',function(e){
+  e.stopPropagation();
+  var m=$('#docMoreMenu');m.hidden=!m.hidden;
+});
+$('#docCommentSend').addEventListener('click',pushDocComment);
+$('#docCommentInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pushDocComment()}});
 $('#docImgBtn').addEventListener('click',function(){$('#docImageFile').click()});
 $('#docImageFile').addEventListener('change',function(e){
   var fs=e.target.files;if(!fs||!fs.length)return;
