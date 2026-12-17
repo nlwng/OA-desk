@@ -239,6 +239,8 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .kb-chipbtn i{font-style:normal;color:#94a3b8;font-size:11px}
 .kb-chipbtn:hover{border-color:var(--teal-500);color:var(--teal-700)}
 .kb-chipbtn.on{background:var(--teal-50);border-color:var(--teal-500);color:var(--teal-700)}
+.kb-chipbtn.kb-danger{color:var(--red);border-color:var(--red-line);font-weight:600}
+.kb-chipbtn.kb-danger:hover{background:var(--red-bg);border-color:var(--red);color:var(--red)}
 .kb-morewrap{position:relative;display:inline-flex}
 .kb-menu{position:absolute;right:0;top:38px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 26px rgba(15,23,42,.14);min-width:168px;padding:6px;z-index:30;display:flex;flex-direction:column}
 .kb-menu button{border:none;background:transparent;text-align:left;padding:8px 10px;border-radius:7px;font-size:13px;cursor:pointer;color:#334155;white-space:nowrap}
@@ -437,11 +439,12 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
           <button class="kb-icon" id="docHelpBtn" type="button" title="语法帮助">?</button>
           <button class="kb-chipbtn" id="docEditBtn" type="button" hidden>✏️ 编辑<i>10人在线</i></button>
           <button class="kb-chipbtn" id="docPresentBtn" type="button" hidden>📽 演示</button>
+          <button class="kb-chipbtn kb-danger" id="docDeleteBtn" type="button" hidden>🗑 删除文档</button>
           <button class="kb-chipbtn" id="docFollowBtn" type="button" hidden>☆ 未关注</button>
           <div class="kb-morewrap">
             <button class="kb-icon" id="docMoreBtn" type="button" hidden title="更多操作">⋯</button>
             <div class="kb-menu" id="docMoreMenu" hidden>
-              <button data-act="doc-delete" type="button" class="danger">🗑 删除文档</button>
+              <button data-act="doc-export" type="button">⬇ 导出 Markdown</button>
             </div>
           </div>
         </div>
@@ -882,6 +885,7 @@ function renderKbTopbar(){
   $('#docSearchBtn').hidden=pr;$('#docHelpBtn').hidden=pr;
   $('#docEditBtn').hidden=!has||pr;
   $('#docFollowBtn').hidden=!has||pr;
+  $('#docDeleteBtn').hidden=!has||pr;
   $('#docMoreBtn').hidden=!has||pr;
   $('#docMoreMenu').hidden=true;
   $('#docPresentBtn').hidden=!has;
@@ -1259,6 +1263,7 @@ document.addEventListener('click',function(e){
   else if(a==='open-doc')viewDoc(id);
   else if(a==='toc-go'){e.preventDefault();var te=document.getElementById(act.getAttribute('data-id'));if(te)te.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='tree-toggle'){var tk=act.getAttribute('data-key');state.treeFold[tk]=!state.treeFold[tk];renderTree()}
+  else if(a==='doc-export'){exportDocMd()}
   else if(a==='doc-delete'){if(state.viewingDoc)delDoc(state.viewingDoc)}
   else if(a==='edit-project')startEditProject(id);
   else if(a==='del-project')delProject(id);
@@ -1338,6 +1343,7 @@ $('#docMoreBtn').addEventListener('click',function(e){
   e.stopPropagation();
   var m=$('#docMoreMenu');m.hidden=!m.hidden;
 });
+$('#docDeleteBtn').addEventListener('click',function(){if(state.viewingDoc)delDoc(state.viewingDoc)});
 $('#docCommentSend').addEventListener('click',pushDocComment);
 $('#docCommentInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pushDocComment()}});
 $('#docImgBtn').addEventListener('click',function(){$('#docImageFile').click()});
