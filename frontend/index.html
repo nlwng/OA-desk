@@ -259,6 +259,8 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .tree-row .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .tree-row b{font-size:11px;color:#94a3b8;font-weight:500;flex:none}
 .tree-newrow{cursor:text;background:#fafcfe}
+.tree-row.flash{animation:treeFlash 1.6s ease-out}
+@keyframes treeFlash{0%{background:#eff6ff;box-shadow:inset 2px 0 0 #3b82f6}100%{background:transparent;box-shadow:inset 2px 0 0 rgba(59,130,246,0)}}
 .tree-group .tt{font-weight:600}
 .tree-row.dragging{opacity:.35}
 .tree-row.drop-in{background:#eff6ff!important;box-shadow:inset 0 0 0 1.5px #93c5fd;color:var(--blue-700)}
@@ -320,11 +322,6 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .kb-ctxmenu button:hover{background:#f1f5f9;color:#334155}
 .kb-ctxmenu button.danger{color:var(--red);margin-top:3px;padding-top:7px;border-top:1px solid var(--line);border-radius:0 0 6px 6px}
 .kb-ctxmenu button.danger:hover{background:var(--red-bg);color:var(--red)}
-.kb-modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.32);z-index:100;display:flex;align-items:center;justify-content:center}
-.kb-modal{width:300px;max-width:92vw;background:#fff;border-radius:12px;box-shadow:0 18px 50px rgba(15,23,42,.22);padding:16px}
-.kb-modal-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:10px}
-.kb-modal-input{width:100%;min-height:38px;font-size:14px}
-.kb-modal-ops{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .tree-rename{flex:1;min-width:0;min-height:26px;font-size:13px;padding:2px 6px;border:1.5px solid var(--blue-600);border-radius:6px;box-shadow:0 0 0 3px rgba(2,132,199,.12);outline:none}
 #view-knowledge.presenting .kb-top-left,#view-knowledge.presenting .kb-crumb{visibility:hidden}
 </style>
@@ -559,6 +556,7 @@ var KB_ME='我';
 var KB_CTX={parent:''};
 var KB_REN='';
 var KB_NEW={parent:'',kind:''};
+var KB_FLASH='';
 function defaults(){return{todos:[],notes:[],projects:[],docs:[],meta:{sampleCleared:false}}}
 function normalize(d){var o=defaults();d=d||{};['todos','notes','projects','docs'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k]});
   o.meta=Object.assign(o.meta,d.meta||{});
@@ -930,7 +928,7 @@ function treeNode(c,kw,depth){
   var nameHtml=KB_REN===c.id
     ?'<input class="tree-rename" data-rename="'+c.id+'" value="'+escapeHtml(c.title)+'">'
     :'<span class="tt">'+(isDir?'📁 ':'📄 ')+escapeHtml(c.title)+'</span>';
-  return '<div class="tree-node"><button class="tree-row'+(state.viewingDoc===c.id?' active':'')+'" draggable="true" data-act="'+(isDir?'dir-click':'open-doc')+'" data-id="'+c.id+'" style="padding-left:'+(Math.min(depth,6)*16)+'px" type="button">'+arrow+nameHtml+'</button>'+kidHtml+'</div>';
+  return '<div class="tree-node"><button class="tree-row'+(state.viewingDoc===c.id?' active':'')+(KB_FLASH===c.id?' flash':'')+'" draggable="true" data-act="'+(isDir?'dir-click':'open-doc')+'" data-id="'+c.id+'" style="padding-left:'+(Math.min(depth,6)*16)+'px" type="button">'+arrow+nameHtml+'</button>'+kidHtml+'</div>';
 }
 function renderTree(){
   var kw=(state.docSearch||'').toLowerCase();
@@ -939,6 +937,7 @@ function renderTree(){
   var el=$('#docTree');if(el)el.innerHTML=safeEscapeHtml((html+rootNew)||emptyBox('在页面树空白处右键，新建目录或文档'));
   var ni=document.getElementById('kbNewInput');
   if(ni)bindKbNew(ni);
+  if(KB_FLASH)KB_FLASH='';
 }
 /* ---- 页面树拖拽排序/移动 ---- */
 var KB_DND={id:'',overId:'',pos:''};
@@ -1167,6 +1166,7 @@ function kbCreateNode(pid,kind,title){
     var dir={id:uid(),kind:'dir',title:title,parent:pid||'',collection:'',author:'',comments:[],followed:false,content:'',createdAt:now,updatedAt:now,sample:false};
     db.docs.push(dir);opQueue.push({t:'docs',kind:'up',id:dir.id,at:0});
     state.treeFold[dir.id]=false;
+    KB_FLASH=dir.id;
     save();queuePush();toast('目录已创建 📁');
   }else{
     var nd=addDoc(title,'','',pid||'');
@@ -1177,7 +1177,7 @@ function kbCreateNode(pid,kind,title){
 }
 function kbNewRowHtml(depth){
   var isDir=KB_NEW.kind==='dir';
-  return '<div class="tree-node"><div class="tree-row tree-newrow" style="padding-left:'+(Math.min(depth,6)*16)+'px"><span class="tw"></span><input class="tree-rename" id="kbNewInput" data-new="1" value="'+(isDir?'新建目录':'新建文档')+'" placeholder="'+(isDir?'目录名称':'文档标题')+'"></div></div>';
+  return '<div class="tree-node"><div class="tree-row tree-newrow" style="padding-left:'+(Math.min(depth,6)*16)+'px"><span class="tw"></span><span class="tt">'+(isDir?'📁 ':'📄 ')+'</span><input class="tree-rename" id="kbNewInput" data-new="1" value="'+(isDir?'新建目录':'新建文档')+'" placeholder="'+(isDir?'目录名称':'文档标题')+'"></div></div>';
 }
 function bindKbNew(inp){
   setTimeout(function(){inp.focus();try{inp.select()}catch(e){}},20);
