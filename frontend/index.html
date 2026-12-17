@@ -195,6 +195,18 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 /* 移动端工具条 + 底部导航 */
 .toolbar-m{display:none}
+/* 分享单页视图（?doc= 深链） */
+#sharePage{display:none}
+body.share-mode #sharePage{display:block;min-height:100vh;background:#f1f5f9;padding:30px 16px}
+body.share-mode .app,body.share-mode .mobile-nav{display:none!important}
+body.share-mode{background:#f1f5f9}
+.share-card{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:32px 38px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.share-crumb{font-size:12.5px;color:#94a3b8;margin-bottom:8px}
+.share-title{font-size:24px;font-weight:700;color:#0f172a;margin:0 0 6px}
+.share-meta{font-size:12.5px;color:#94a3b8;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+.share-foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:#94a3b8;text-align:center}
+.share-missing{text-align:center;padding:64px 0;color:#94a3b8;font-size:14px}
+@media (max-width:640px){.share-card{padding:22px 18px}}
 .mobile-nav{display:none}
 @media (max-width:768px){
   .sidebar{display:none}
@@ -581,6 +593,7 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 </nav>
 
 <div id="toast" role="status"></div>
+<div id="sharePage" hidden></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
 <script>
@@ -880,18 +893,47 @@ function rsPoll(){
     }
   });
 }
-function openShareLink(){
+function getShareDocId(){
   var m=location.search&&location.search.match(/[?&]doc=([^&]+)/);
-  if(!m)return;
-  var id=decodeURIComponent(m[1]);
+  return m?decodeURIComponent(m[1]):'';
+}
+function isShareMode(){return !!getShareDocId()}
+function renderSharePage(id){
+  var root=$('#sharePage');
+  if(!root)return;
+  root.hidden=false;
   var c=docOf(id);
-  switchView('knowledge');
-  if(c&&c.kind==='doc'){viewDoc(id);toast('已打开分享文档「'+c.title+'」')}
-  else toast('未找到分享的文档（可能已被删除）');
+  var card;
+  if(!c||c.kind!=='doc'){
+    card='<div class="share-card"><div class="share-missing">🔗 文档不存在或已被删除</div></div>';
+  }else{
+    var path=[],p=docOf(c.parent);
+    while(p){path.unshift(escapeHtml(p.title));p=docOf(p.parent)}
+    var toc=[];
+    card='<div class="share-card">'
+      +(path.length?'<div class="share-crumb">📁 '+path.join(' / ')+'</div>':'')
+      +'<h1 class="share-title">'+escapeHtml(c.title)+'</h1>'
+      +'<div class="share-meta">'+(c.author?escapeHtml(c.author)+' 更新于 ':'更新于 ')+fmtCNDate(c.updatedAt)+'</div>'
+      +'<div class="md-body">'+renderMD(c.content||'',toc)+'</div>'
+      +'<div class="share-foot">来自 OA 个人工作台</div>'
+      +'</div>';
+    document.title=c.title+' · OA 工作台';
+  }
+  root.innerHTML=card;
 }
 function rsBoot(fresh){
   rsPull().then(function(remote){
-    if(!remote){setSync('local');openShareLink();return}     // 服务不可达 → 离线本地模式
+    if(isShareMode()){                                        // 分享单页：只读，不轮询不推送
+      if(!remote){renderSharePage(getShareDocId());return}    // 离线 → 用本地数据渲染
+      RSYNC.rev=remote.rev||0;
+      if(remote.data){
+        if(fresh)db=normalize(remote.data);
+        else rsMerge(remote);
+      }
+      renderSharePage(getShareDocId());
+      return;
+    }
+    if(!remote){setSync('local');return}                     // 服务不可达 → 离线本地模式
     RSYNC.rev=remote.rev||0;
     var changed=0;
     if(remote.data){
@@ -901,7 +943,6 @@ function rsBoot(fresh){
     }else changed=1;                                         // 服务端为空 → 首次上送本地数据
     RSYNC.timer=setInterval(rsPoll,15000);
     if(changed>0)rsDoPush();
-    openShareLink();
   });
 }
 
@@ -2054,6 +2095,12 @@ $('#importFile').addEventListener('change',function(e){
 
 /* ================= 启动 ================= */
 (function boot(){
+  if(isShareMode()){                                         // 分享链接 → 独立单页阅读视图，不加载整站
+    document.body.classList.add('share-mode');
+    db=loadDb()||defaults();
+    rsBoot(true);
+    return;
+  }
   db=loadDb();
   var fresh=!db;
   if(fresh)db=seedSample();
