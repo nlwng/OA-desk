@@ -1304,10 +1304,6 @@ $('#docFollowBtn').addEventListener('click',function(){
   c.followed=!c.followed;touch(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});
   save();queuePush();
 });
-$('#docMoreBtn').addEventListener('click',function(e){
-  e.stopPropagation();
-  var m=$('#docMoreMenu');m.hidden=!m.hidden;
-});
 $('#docCommentSend').addEventListener('click',pushDocComment);
 $('#docCommentInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pushDocComment()}});
 $('#docImgBtn').addEventListener('click',function(){$('#docImageFile').click()});
