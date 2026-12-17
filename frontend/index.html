@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="cache-control" content="no-cache,no-store,must-revalidate">
 <meta name="color-scheme" content="light">
 <title>个人办公工作台</title>
 <style>
@@ -1308,14 +1309,14 @@ document.addEventListener('contextmenu',function(e){
   KB_CTX.parent=row?row.getAttribute('data-id'):'';
   if(m){
     m.hidden=false;
-    var vw=window.innerWidth||1200,vh=window.innerHeight||800,mw=110,mh=150;
+    var vw=window.innerWidth||1200,vh=window.innerHeight||800,mw=110,mh=130;
     var x,y;
     if(row&&row.getBoundingClientRect){
       var r=row.getBoundingClientRect();
       x=r.right+4;y=r.top-2;
       if(x+mw>vw-8)x=Math.max(8,r.left-mw-4);
       if(y+mh>vh-8)y=Math.max(8,vh-mh-8);
-    }else{x=e.clientX+4;y=e.clientY}
+    }else{x=e.clientX+4;y=Math.max(8,e.clientY-8)}
     m.style.left=x+'px';m.style.top=y+'px';
   }
 });
