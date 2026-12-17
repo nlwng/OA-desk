@@ -341,34 +341,6 @@ body.share-mode{background:#f1f5f9}
 .kb-ctxmenu button[hidden]{display:none}
 .tree-rename{flex:1;min-width:0;min-height:26px;font-size:13px;padding:2px 6px;border:1.5px solid var(--blue-600);border-radius:6px;box-shadow:0 0 0 3px rgba(2,132,199,.12);outline:none}
 #view-knowledge.presenting .kb-top-left,#view-knowledge.presenting .kb-crumb{visibility:hidden}
-/* 企微提醒（wecom-monitor 对接） */
-.wecom-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.wecom-top h2{margin:0}
-.wecom-tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.wecom-api-input{width:250px;min-height:32px;font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;outline:none;color:#475569}
-.wecom-api-input:focus{border-color:var(--blue-600)}
-.wecom-tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.wecom-tabs .chip{cursor:pointer;border:1px solid var(--line);background:#fff}
-.wecom-tabs .chip.active{background:var(--blue-600);border-color:var(--blue-600);color:#fff}
-.wecom-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
-.wecom-item.unread{border-left:3px solid var(--red);background:var(--red-bg)}
-.wecom-head{display:flex;align-items:center;gap:6px;font-size:13.5px;flex-wrap:wrap}
-.wecom-sender{color:#0f172a}
-.wecom-dim{color:#94a3b8;font-size:12.5px}
-.wecom-chat{color:var(--blue-600);font-weight:600}
-.wecom-at{background:var(--red-bg);color:var(--red);border:1px solid var(--red-line);font-size:11px;padding:1px 6px;border-radius:6px;font-weight:600}
-.wecom-time{margin-left:auto;font-size:11.5px;color:#94a3b8}
-.wecom-content{font-size:13.5px;color:#334155;margin-top:6px;word-break:break-all;line-height:1.55}
-.wecom-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
-.wecom-kw{background:#fffbeb;color:#b45309}
-.wecom-st.st-unread{background:var(--red-bg);color:var(--red)}
-.wecom-st.st-read{background:#f1f5f9;color:#64748b}
-.wecom-st.st-converted{background:#eff6ff;color:var(--blue-600)}
-.wecom-st.st-ignored{background:#f1f5f9;color:#94a3b8}
-.wecom-ops{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.wecom-edit{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
-.wecom-edit input:not([type]){flex:1;min-width:200px;min-height:32px;font-size:13px;padding:4px 10px;border:1.5px solid var(--blue-600);border-radius:8px;box-shadow:0 0 0 3px rgba(2,132,199,.12);outline:none}
-.wecom-edit select,.wecom-edit input[type=date]{min-height:32px;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;outline:none}
 </style>
 </head>
 <body>
@@ -381,7 +353,6 @@ body.share-mode{background:#f1f5f9}
     <button class="nav-btn" data-view="project">📁 项目跟进</button>
     <button class="nav-btn" data-view="review">📊 每周复盘</button>
     <button class="nav-btn" data-view="knowledge">📚 知识库</button>
-    <button class="nav-btn" data-view="wecom">🔔 企微提醒<span class="badge" id="navWecomBadge" hidden>0</span></button>
     <div class="side-foot">
       <button class="side-btn" data-act="sync">🔄 立即同步</button>
       <button class="side-btn" data-act="export">⬇️ 导出备份</button>
@@ -495,27 +466,6 @@ body.share-mode{background:#f1f5f9}
       <div class="card"><h2>卡点汇总</h2><div id="blockerList"></div></div>
     </section>
 
-    <!-- 企微提醒 -->
-    <section id="view-wecom" hidden>
-      <div class="card">
-        <div class="wecom-top">
-          <h2>🔔 企微提醒</h2>
-          <div class="wecom-tools">
-            <input id="wecomApi" class="wecom-api-input" placeholder="监控服务地址，如 http://172.16.55.200:3000">
-            <button class="btn btn-ghost btn-sm" data-act="wecom-save-api" type="button">保存地址</button>
-            <button class="btn btn-ghost btn-sm" data-act="wecom-refresh" type="button">🔄 刷新</button>
-          </div>
-        </div>
-        <div class="wecom-tabs" id="wecomTabs">
-          <button class="chip active" data-act="wecom-filter" data-f="unread" type="button">未读 <b id="wecomUnreadN">0</b></button>
-          <button class="chip" data-act="wecom-filter" data-f="all" type="button">全部</button>
-          <button class="chip" data-act="wecom-filter" data-f="converted" type="button">已转任务</button>
-          <button class="btn btn-ghost btn-sm" data-act="wecom-read-all" type="button" id="wecomReadAllBtn" hidden>全部已读</button>
-        </div>
-        <div id="wecomList"></div>
-      </div>
-    </section>
-
     <!-- 知识库 -->
     <section id="view-knowledge" hidden>
       <div class="kb-topbar">
@@ -589,7 +539,6 @@ body.share-mode{background:#f1f5f9}
   <button data-view="project"><span class="mi">📁</span>项目</button>
   <button data-view="review"><span class="mi">📊</span>复盘</button>
   <button data-view="knowledge"><span class="mi">📚</span>知识库</button>
-  <button data-view="wecom"><span class="mi">🔔</span>提醒</button>
 </nav>
 
 <div id="toast" role="status"></div>
@@ -1656,138 +1605,12 @@ function renderBoard(){
   $('#boardProj').innerHTML=safeEscapeHtml((rows.length||loose.length)?html.join(''):emptyBox('还没有项目和任务，先去「今天待办」添加 ✍️'));
 }
 
-/* ================= 企微提醒（wecom-monitor 对接） ================= */
-var WECOM={api:localStorage.getItem('oaWecomApi')||'http://172.16.55.200:3000',filter:'unread',items:[],unread:0,editing:'',loadFailed:false};
-var WECOM_ST={unread:'未读',read:'已读',converted:'已转任务',ignored:'已忽略'};
-function wecomBase(){return String(WECOM.api||'').replace(/\/+$/,'')}
-function wecomFetch(path,opts){
-  return fetch(wecomBase()+path,Object.assign({headers:{'Content-Type':'application/json'}},opts||{})).then(function(r){
-    return r.json().catch(function(){return{}}).then(function(d){
-      if(!r.ok)throw new Error((d&&d.error)||('HTTP '+r.status));
-      return d;
-    });
-  });
-}
-function wecomInitInputs(){var inp=$('#wecomApi');if(inp&&!inp.value)inp.value=WECOM.api}
-function wecomSaveApi(){
-  var inp=$('#wecomApi');if(!inp)return;
-  var v=inp.value.trim();
-  WECOM.api=v;try{localStorage.setItem('oaWecomApi',v)}catch(e){}
-  WECOM.loadFailed=false;wecomLoadAll();toast('企微监控地址已保存');
-}
-function wecomLoadAll(){wecomLoadBadge();wecomLoadList()}
-function wecomLoadBadge(){
-  if(!wecomBase())return;
-  wecomFetch('/api/reminders/unread-count').then(function(d){
-    WECOM.unread=(d&&d.count)||0;WECOM.loadFailed=false;wecomRenderBadge();
-  }).catch(function(){WECOM.loadFailed=true;wecomRenderBadge()});
-}
-function wecomRenderBadge(){
-  var b=$('#navWecomBadge');if(!b)return;
-  b.textContent=WECOM.unread>99?'99+':WECOM.unread;
-  b.hidden=!!(WECOM.loadFailed||!WECOM.unread);
-}
-function wecomLoadList(){
-  if(!wecomBase())return;
-  var q=WECOM.filter==='all'?'':'?status='+WECOM.filter;
-  wecomFetch('/api/reminders'+q).then(function(d){
-    WECOM.loadFailed=false;WECOM.items=(d&&d.items)||[];renderWecom();
-  }).catch(function(){WECOM.loadFailed=true;renderWecom()});
-}
-function wecomTime(iso){
-  var t=new Date(iso);if(isNaN(t))return '';
-  var s=(Date.now()-t.getTime())/1000;
-  if(s<60)return '刚刚';
-  if(s<3600)return Math.floor(s/60)+' 分钟前';
-  if(s<86400)return Math.floor(s/3600)+' 小时前';
-  if(s<86400*7)return Math.floor(s/86400)+' 天前';
-  return fmtCNDate(t.getTime());
-}
-function wecomOpsHtml(r){
-  if(r.status!=='unread'&&r.status!=='read')return '';
-  return '<div class="wecom-ops">'
-    +(r.status==='unread'?'<button class="btn btn-ghost btn-sm" data-act="wecom-read" data-id="'+r.id+'" type="button">标记已读</button>':'')
-    +'<button class="btn btn-primary btn-sm" data-act="wecom-convert" data-id="'+r.id+'" type="button">转为任务</button>'
-    +'<button class="btn btn-ghost btn-sm" data-act="wecom-ignore" data-id="'+r.id+'" type="button">忽略</button>'
-    +'</div>';
-}
-function wecomEditHtml(r){
-  return '<div class="wecom-edit">'
-    +'<input id="wecomEditTitle" value="'+escapeHtml('企微提醒-'+(r.source_chat_name||'企微')+'-'+((r.hit_keywords||[])[0]||''))+'">'
-    +'<select id="wecomEditPrio"><option value="mid" selected>🟢 中</option><option value="high">🔴 高</option><option value="low">⚪ 低</option></select>'
-    +'<input id="wecomEditDue" type="date" value="'+today()+'">'
-    +'<button class="btn btn-primary btn-sm" data-act="wecom-convert-ok" data-id="'+r.id+'" type="button">创建</button>'
-    +'<button class="btn btn-ghost btn-sm" data-act="wecom-convert-cancel" type="button">取消</button>'
-    +'</div>';
-}
-function wecomItemHtml(r){
-  var editing=WECOM.editing===String(r.id);
-  return '<div class="wecom-item'+(r.status==='unread'?' unread':'')+'">'
-    +'<div class="wecom-head"><b class="wecom-sender">'+escapeHtml(r.sender_name||r.sender_id||'')+'</b>'
-    +'<span class="wecom-dim">在</span><span class="wecom-chat">'+escapeHtml(r.source_chat_name||'企微')+'</span>'
-    +(r.is_mentioned?'<span class="wecom-at">@我</span>':'')
-    +'<span class="wecom-time">'+wecomTime(r.occurred_at)+'</span></div>'
-    +'<div class="wecom-content">'+escapeHtml(r.content||'').replace(/\n/g,'<br>')+'</div>'
-    +'<div class="wecom-meta">'
-    +((r.hit_keywords||[]).map(function(k){return '<span class="mini-chip wecom-kw"># '+escapeHtml(k)+'</span>'}).join(''))
-    +'<span class="mini-chip wecom-st st-'+escapeHtml(r.status)+'">'+(WECOM_ST[r.status]||escapeHtml(r.status))+'</span>'
-    +(r.task_id?'<span class="mini-chip">→ 任务 #'+escapeHtml(r.task_id)+'</span>':'')
-    +'</div>'
-    +(editing?wecomEditHtml(r):wecomOpsHtml(r))
-    +'</div>';
-}
-function renderWecom(){
-  var list=$('#wecomList');if(!list)return;
-  wecomInitInputs();
-  var un=$('#wecomUnreadN');if(un)un.textContent=WECOM.unread;
-  var ra=$('#wecomReadAllBtn');if(ra)ra.hidden=!(WECOM.filter==='unread'&&WECOM.unread>0);
-  $$('#wecomTabs .chip[data-f]').forEach(function(c){c.classList.toggle('active',c.getAttribute('data-f')===WECOM.filter)});
-  if(WECOM.loadFailed){
-    list.innerHTML='<div class="hint">连不上企微监控服务（'+escapeHtml(wecomBase()||'未配置')+'）· 请确认服务已启动，或修改上方 API 地址</div>';
-    return;
-  }
-  if(!WECOM.items.length){
-    list.innerHTML='<div class="hint">'+(WECOM.filter==='unread'?'没有未读提醒，清清爽爽 ✓':'暂无提醒 · 群里命中规则的消息会出现在这里')+'</div>';
-    return;
-  }
-  list.innerHTML=WECOM.items.map(wecomItemHtml).join('');
-}
-function wecomAct(id,action){
-  wecomFetch('/api/reminders/'+id+'/'+action,{method:'POST'}).then(function(){
-    toast(action==='read'?'已标记已读':'已忽略');wecomLoadAll();
-  }).catch(function(e){toast('操作失败：'+e.message)});
-}
-function wecomConvert(id){
-  WECOM.editing=String(id);renderWecom();
-  var inp=$('#wecomEditTitle');if(inp){inp.focus();inp.select()}
-}
-function wecomConvertCancel(){WECOM.editing='';renderWecom()}
-function wecomConvertOk(id){
-  var r=null;
-  for(var i=0;i<WECOM.items.length;i++){if(String(WECOM.items[i].id)===String(id)){r=WECOM.items[i];break}}
-  if(!r)return;
-  var ti=$('#wecomEditTitle');var title=ti?ti.value.trim():'';
-  if(!title){toast('标题必填');return}
-  var ps=$('#wecomEditPrio');var prio=ps?ps.value:'mid';
-  var dp=$('#wecomEditDue');var due=(dp&&dp.value)||today();
-  var prioSrv=prio==='high'?'high':(prio==='low'?'low':'medium');
-  wecomFetch('/api/tasks/from-reminder',{method:'POST',body:JSON.stringify({
-    reminderId:r.id,title:title,priority:prioSrv,dueDate:due+'T18:00',description:''
-  })}).then(function(task){
-    WECOM.editing='';
-    addTodo(title,'【企微】'+(r.source_chat_name||'企微')+' · '+(r.sender_name||r.sender_id||'')+'：'+(r.content||''),prio,due,'');
-    wecomLoadAll();
-    toast('已转任务 #'+((task&&task.id)||'')+'，并加入今天待办');
-  }).catch(function(e){toast('转任务失败：'+e.message)});
-}
-
 /* ================= 视图切换 ================= */
 function switchView(v){
   state.view=v;
-  ['board','todo','note','project','review','knowledge','wecom'].forEach(function(k){$('#view-'+k).hidden=(k!==v)});
+  ['board','todo','note','project','review','knowledge'].forEach(function(k){$('#view-'+k).hidden=(k!==v)});
   $$('[data-view]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-view')===v)});
   var m=document.querySelector('main');if(m)m.classList.toggle('wide',v==='knowledge');
-  if(v==='wecom')wecomLoadAll();
   persistUI();
   window.scrollTo({top:0});
 }
@@ -1931,15 +1754,6 @@ document.addEventListener('click',function(e){
   else if(a==='unblock'){var p=projectOf(id);if(p){p.blocker='';touch(p);opQueue.push({t:'projects',kind:'up',id:id,at:0});save();queuePush();toast('卡点已解除 💪')}}
   else if(a==='quick-add')quickAddTodo(id);
   else if(a==='goto')switchView(act.getAttribute('data-target'));
-  else if(a==='wecom-filter'){WECOM.filter=act.getAttribute('data-f')||'unread';WECOM.editing='';wecomLoadList()}
-  else if(a==='wecom-refresh')wecomLoadAll();
-  else if(a==='wecom-save-api')wecomSaveApi();
-  else if(a==='wecom-read-all')wecomFetch('/api/reminders/read-all',{method:'POST'}).then(function(){toast('已全部标记已读');wecomLoadAll()}).catch(function(e){toast('操作失败：'+e.message)});
-  else if(a==='wecom-read')wecomAct(id,'read');
-  else if(a==='wecom-ignore')wecomAct(id,'ignore');
-  else if(a==='wecom-convert')wecomConvert(id);
-  else if(a==='wecom-convert-ok')wecomConvertOk(id);
-  else if(a==='wecom-convert-cancel')wecomConvertCancel();
   else if(a==='goto-project'){
     switchView('project');
     setTimeout(function(){var el=document.getElementById('proj-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},80);
@@ -1952,13 +1766,6 @@ document.addEventListener('keydown',function(e){
   if(e.target&&e.target.id==='noteText'&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){
     e.preventDefault();$('#noteForm').requestSubmit();
   }
-  if(e.target&&e.target.id==='wecomEditTitle'&&e.key==='Enter'){
-    e.preventDefault();
-    var wr=e.target.closest('.wecom-item');
-    var wb=wr&&wr.querySelector('[data-act="wecom-convert-ok"]');
-    if(wb)wb.click();
-  }
-  if(e.target&&e.target.id==='wecomEditTitle'&&e.key==='Escape'){wecomConvertCancel()}
 });
 $('#todoForm').addEventListener('submit',function(e){
   e.preventDefault();
@@ -2116,9 +1923,6 @@ $('#importFile').addEventListener('change',function(e){
   if(wbAvail()){setSync('syncing');syncNow(false)}
   else setSync('local');
   rsBoot(fresh);
-  wecomInitInputs();
-  wecomLoadBadge();
-  setInterval(wecomLoadBadge,30000);
 })();
 </script>
 </body>
