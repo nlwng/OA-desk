@@ -263,14 +263,15 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .tree-newrow:hover{background:#fafcfe}
 .tree-row.flash{animation:treeFlash 1.6s ease-out}
 @keyframes treeFlash{0%{background:#eff6ff;box-shadow:inset 2px 0 0 #3b82f6}100%{background:transparent;box-shadow:inset 2px 0 0 rgba(59,130,246,0)}}
-.kb-confirm-mask{position:fixed;inset:0;background:rgba(15,23,42,.28);z-index:100;display:flex;align-items:center;justify-content:center}
-.kb-confirm{width:340px;max-width:92vw;background:#fff;border-radius:12px;box-shadow:0 16px 44px rgba(15,23,42,.18);padding:20px 18px 16px;text-align:center}
-.kb-confirm-icon{font-size:26px;line-height:1;margin-bottom:10px}
-.kb-confirm-title{font-size:14.5px;font-weight:700;color:var(--ink);margin-bottom:6px;word-break:break-all}
-.kb-confirm-sub{font-size:12.5px;color:#94a3b8;margin-bottom:16px}
-.kb-confirm-ops{display:flex;justify-content:flex-end;gap:8px}
-.kb-confirm-ok{border:none;border-radius:10px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;background:var(--red);color:#fff;min-height:34px}
-.kb-confirm-ok:hover{background:#dc2626}
+.kb-popconfirm{position:fixed;width:220px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 6px 18px rgba(15,23,42,.14);padding:10px 12px;z-index:95}
+.kb-pop-title{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink);word-break:break-all}
+.kb-pop-icon{color:var(--red);font-size:14px;flex:none}
+.kb-pop-sub{font-size:11.5px;color:#94a3b8;margin-top:3px}
+.kb-pop-ops{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:9px}
+.kb-pop-cancel{border:none;background:transparent;color:#64748b;font-size:12.5px;cursor:pointer;padding:4px 8px;border-radius:6px;min-height:26px}
+.kb-pop-cancel:hover{background:#f1f5f9;color:#334155}
+.kb-pop-ok{border:none;background:transparent;color:var(--red);font-size:12.5px;font-weight:600;cursor:pointer;padding:4px 9px;border-radius:6px;min-height:26px}
+.kb-pop-ok:hover{background:var(--red-bg)}
 .tree-group .tt{font-weight:600}
 .tree-row.dragging{opacity:.35}
 .tree-row.drop-in{background:#eff6ff!important;box-shadow:inset 0 0 0 1.5px #93c5fd;color:var(--blue-700)}
@@ -515,15 +516,12 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
         <button data-ctx="rename" type="button">✏️ 重命名</button>
         <button data-ctx="del" type="button" class="danger">🗑 删除</button>
       </div>
-      <div class="kb-confirm-mask" id="kbConfirmMask" hidden>
-        <div class="kb-confirm">
-          <div class="kb-confirm-icon">🗑️</div>
-          <div class="kb-confirm-title" id="kbConfirmTitle">确认删除？</div>
-          <div class="kb-confirm-sub" id="kbConfirmSub">删除后不可恢复</div>
-          <div class="kb-confirm-ops">
-            <button class="btn btn-ghost btn-sm" id="kbConfirmCancel" type="button">取消</button>
-            <button class="kb-confirm-ok" id="kbConfirmOk" type="button">确定删除</button>
-          </div>
+      <div class="kb-popconfirm" id="kbPopconfirm" hidden>
+        <div class="kb-pop-title"><span class="kb-pop-icon">🗑</span><span id="kbPopTitle">确认删除？</span></div>
+        <div class="kb-pop-sub" id="kbPopSub">删除后不可恢复</div>
+        <div class="kb-pop-ops">
+          <button class="kb-pop-cancel" id="kbPopCancel" type="button">取消</button>
+          <button class="kb-pop-ok" id="kbPopOk" type="button">确认删除</button>
         </div>
       </div>
     </section>
@@ -1099,38 +1097,55 @@ function addDoc(title,content,collection,parent){
   db.docs.push(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});
   save();queuePush();return c;
 }
-function kbConfirm(title,sub,onOk){
-  var mask=$('#kbConfirmMask');
-  if(!mask){if(confirm(title))onOk();return}
-  $('#kbConfirmTitle').textContent=title;
-  $('#kbConfirmSub').textContent=sub||'删除后不可恢复';
-  mask.hidden=false;
-  var okBtn=$('#kbConfirmOk');
+function kbConfirm(title,sub,onOk,anchor){
+  var pop=$('#kbPopconfirm');
+  if(!pop){if(confirm(title))onOk();return}
+  $('#kbPopTitle').textContent=title;
+  $('#kbPopSub').textContent=sub||'删除后不可恢复';
+  var vw=window.innerWidth||1200,vh=window.innerHeight||800,pw=220,ph=110;
+  var r=null;
+  if(anchor){
+    if(anchor.getBoundingClientRect){var rr=anchor.getBoundingClientRect();if(rr&&(rr.width||rr.height))r=rr}
+    if(!r&&typeof anchor.x==='number')r={left:anchor.x,top:anchor.y,bottom:anchor.y,right:anchor.x,width:0,height:0};
+  }
+  var x,y;
+  if(r){x=r.left;y=r.bottom+4}
+  else{x=Math.max(8,(vw-pw)/2);y=Math.max(8,(vh-ph)/2)}
+  if(x+pw>vw-8)x=Math.max(8,vw-pw-8);
+  if(y+ph>vh-8)y=Math.max(8,r?r.top-ph-6:vh-ph-8);
+  pop.style.left=x+'px';pop.style.top=y+'px';
+  pop.hidden=false;
+  var okBtn=$('#kbPopOk');
   setTimeout(function(){try{okBtn.focus()}catch(e){}},30);
   var closed=false;
   function onKey(e){
     if(e.key==='Escape'){e.preventDefault();done(false)}
     else if(e.key==='Enter'){e.preventDefault();done(true)}
   }
-  function done(r){
+  function onDocClick(e){
+    if(pop.hidden)return;
+    if(e.target===pop||(e.target&&e.target.nodeType===1&&pop.contains(e.target)))return;
+    done(false);
+  }
+  function done(r2){
     if(closed)return;closed=true;
-    mask.hidden=true;
+    pop.hidden=true;
     document.removeEventListener('keydown',onKey,true);
+    document.removeEventListener('click',onDocClick,true);
     okBtn.onclick=null;
-    $('#kbConfirmCancel').onclick=null;
-    mask.onclick=null;
-    if(r)onOk();
+    $('#kbPopCancel').onclick=null;
+    if(r2)onOk();
   }
   okBtn.onclick=function(){done(true)};
-  $('#kbConfirmCancel').onclick=function(){done(false)};
-  mask.onclick=function(e){if(e.target===mask)done(false)};
+  $('#kbPopCancel').onclick=function(){done(false)};
   document.addEventListener('keydown',onKey,true);
+  document.addEventListener('click',onDocClick,true);
 }
-function delDoc(id){
+function delDoc(id,anchor){
   var c=docOf(id);if(!c)return;
   var isDir=c.kind==='dir';
   kbConfirm(
-    '确认删除'+(isDir?'目录':'文档')+'「'+c.title+'」？',
+    '确认删除「'+c.title+'」？',
     isDir?'其下的文档与子目录将上移一级，删除后不可恢复':'删除后不可恢复',
     function(){
       if(c.rid)opQueue.push({t:'docs',kind:'del',rid:c.rid,at:0});
@@ -1139,7 +1154,8 @@ function delDoc(id){
       if(state.editingDoc===id)cancelEditDoc();
       if(state.viewingDoc===id)state.viewingDoc='';
       save();queuePush();toast(isDir?'目录已删除':'文档已删除');
-    }
+    },
+    anchor
   );
 }
 function viewDoc(id){
@@ -1296,9 +1312,9 @@ document.addEventListener('contextmenu',function(e){
     var x,y;
     if(row&&row.getBoundingClientRect){
       var r=row.getBoundingClientRect();
-      x=r.left;y=r.bottom+3;
-      if(x+mw>vw-8)x=Math.max(8,vw-mw-8);
-      if(y+mh>vh-8)y=Math.max(8,r.top-mh-4);
+      x=r.right+4;y=r.top-2;
+      if(x+mw>vw-8)x=Math.max(8,r.left-mw-4);
+      if(y+mh>vh-8)y=Math.max(8,vh-mh-8);
     }else{x=e.clientX+4;y=e.clientY}
     m.style.left=x+'px';m.style.top=y+'px';
   }
@@ -1309,7 +1325,7 @@ $('#kbCtxMenu').addEventListener('click',function(e){
   if(act==='doc')createDocUnder(pid);
   else if(act==='dir')createDirUnder(pid);
   else if(act==='rename'&&pid)startRename(pid);
-  else if(act==='del'&&pid)delDoc(pid);
+  else if(act==='del'&&pid)delDoc(pid,{x:e.clientX,y:e.clientY});
   this.hidden=true;
 });
 function compressDocImage(file,cb){
@@ -1560,7 +1576,7 @@ document.addEventListener('click',function(e){
   else if(a==='dir-click'){var dk2=act.getAttribute('data-id');state.treeFold[dk2]=!state.treeFold[dk2];renderTree()}
   else if(a==='toc-go'){e.preventDefault();var te=document.getElementById(act.getAttribute('data-id'));if(te)te.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='tree-toggle'){var tk=act.getAttribute('data-key');state.treeFold[tk]=!state.treeFold[tk];renderTree()}
-  else if(a==='doc-delete'){if(state.viewingDoc)delDoc(state.viewingDoc)}
+  else if(a==='doc-delete'){if(state.viewingDoc)delDoc(state.viewingDoc,$('#docDeleteBtn'))}
   else if(a==='edit-project')startEditProject(id);
   else if(a==='del-project')delProject(id);
   else if(a==='unblock'){var p=projectOf(id);if(p){p.blocker='';touch(p);opQueue.push({t:'projects',kind:'up',id:id,at:0});save();queuePush();toast('卡点已解除 💪')}}
