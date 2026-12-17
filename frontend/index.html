@@ -572,6 +572,18 @@ function normalize(d){var o=defaults();d=d||{};['todos','notes','projects','docs
 function loadDb(){try{var raw=localStorage.getItem(LS);if(!raw)return null;return normalize(JSON.parse(raw))}catch(e){return null}}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(db))}catch(e){toast('本地保存失败：浏览器存储不可用')}}
 function save(){persist();renderAll()}
+function persistUI(){
+  try{localStorage.setItem('oaDeskUIV1',JSON.stringify({view:state.view,doc:state.viewingDoc,fold:state.treeFold}))}catch(e){}
+}
+function restoreUI(){
+  try{
+    var ui=JSON.parse(localStorage.getItem('oaDeskUIV1')||'null');
+    if(!ui)return;
+    if(ui.view)state.view=ui.view;
+    if(ui.doc)state.viewingDoc=ui.doc;
+    if(ui.fold&&typeof ui.fold==='object')state.treeFold=ui.fold;
+  }catch(e){}
+}
 function totalRecords(){return db.todos.length+db.notes.length+db.projects.length+db.docs.length}
 function touch(rec){rec.updatedAt=Date.now()}
 function projectOf(pid){return db.projects.find(function(p){return p.id===pid})}
@@ -973,6 +985,7 @@ function renderKnowledge(){
   if(!cur||cur.kind==='dir'){
     var first=db.docs.filter(function(x){return x.kind==='doc'}).sort(function(a,b){return a.title.localeCompare(b.title,'zh')})[0];
     state.viewingDoc=first?first.id:'';
+    persistUI();
   }
   renderTree();renderDocView();
 }
@@ -997,6 +1010,7 @@ function viewDoc(id){
   var c=docOf(id);if(!c||c.kind==='dir')return;
   if(state.docEditor)cancelEditDoc();
   state.viewingDoc=id;
+  persistUI();
   renderTree();renderDocView();
   window.scrollTo({top:0});
 }
@@ -1279,6 +1293,7 @@ function switchView(v){
   ['board','todo','note','project','review','knowledge'].forEach(function(k){$('#view-'+k).hidden=(k!==v)});
   $$('[data-view]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-view')===v)});
   var m=document.querySelector('main');if(m)m.classList.toggle('wide',v==='knowledge');
+  persistUI();
   window.scrollTo({top:0});
 }
 
@@ -1547,10 +1562,12 @@ $('#importFile').addEventListener('change',function(e){
   if(fresh)db=seedSample();
   var carried=carryOver();
   persist();
+  restoreUI();
   var d=new Date();
   $('#heroDate').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 · 星期'+'日一二三四五六'[d.getDay()];
   $('#todoDue').value=today();
   renderAll();
+  switchView(state.view);
   if(carried)setTimeout(function(){toast('已把 '+carried+' 条逾期任务自动顺延到今天')},400);
   if(wbAvail()){setSync('syncing');syncNow(false)}
   else setSync('local');
