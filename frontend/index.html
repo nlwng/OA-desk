@@ -258,6 +258,7 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .tree-row .tw{width:13px;flex:none;font-size:10px;color:#94a3b8;border:none;background:transparent;cursor:pointer;padding:0;font-family:inherit}
 .tree-row .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .tree-row b{font-size:11px;color:#94a3b8;font-weight:500;flex:none}
+.tree-newrow{cursor:text;background:#fafcfe}
 .tree-group .tt{font-weight:600}
 .tree-row.dragging{opacity:.35}
 .tree-row.drop-in{background:#eff6ff!important;box-shadow:inset 0 0 0 1.5px #93c5fd;color:var(--blue-700)}
@@ -507,16 +508,6 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
         <button data-ctx="rename" type="button">✏️ 重命名</button>
         <button data-ctx="del" type="button" class="danger">🗑 删除</button>
       </div>
-      <div class="kb-modal-mask" id="kbPromptMask" hidden>
-        <div class="kb-modal">
-          <div class="kb-modal-title" id="kbPromptTitle">新建目录</div>
-          <input type="text" id="kbPromptInput" class="kb-modal-input" placeholder="输入名称">
-          <div class="kb-modal-ops">
-            <button class="btn btn-ghost btn-sm" id="kbPromptCancel" type="button">取消</button>
-            <button class="btn btn-primary btn-sm" id="kbPromptOk" type="button">确定</button>
-          </div>
-        </div>
-      </div>
     </section>
 
     <div class="foot-tip">纯本地单文件应用 · 打开即用、断网可用 · 数据自动保存，并通过资料库云端双向同步 · 建议定期导出备份</div>
@@ -567,6 +558,7 @@ var state={view:'board',noteFilter:'',editingProject:'',editingTodo:'',docSearch
 var KB_ME='我';
 var KB_CTX={parent:''};
 var KB_REN='';
+var KB_NEW={parent:'',kind:''};
 function defaults(){return{todos:[],notes:[],projects:[],docs:[],meta:{sampleCleared:false}}}
 function normalize(d){var o=defaults();d=d||{};['todos','notes','projects','docs'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k]});
   o.meta=Object.assign(o.meta,d.meta||{});
@@ -926,9 +918,10 @@ function treeNode(c,kw,depth){
   var kids=kidsOf(c.id);
   var show=kw?subtreeHit(c,kw):true;
   var fold=state.treeFold[c.id]&&!kw;
+  var newRow=(!kw&&KB_NEW.kind&&KB_NEW.parent===c.id)?kbNewRowHtml(depth+1):'';
   var kidHtml='';
-  if(kids.length){
-    var inner=kids.map(function(x){return treeNode(x,kw,depth+1)}).join('');
+  if(kids.length||newRow){
+    var inner=kids.map(function(x){return treeNode(x,kw,depth+1)}).join('')+newRow;
     if(inner)kidHtml='<div class="tree-children"'+(fold?' hidden':'')+'>'+inner+'</div>';
   }
   if(!show&&!kidHtml)return '';
@@ -942,7 +935,10 @@ function treeNode(c,kw,depth){
 function renderTree(){
   var kw=(state.docSearch||'').toLowerCase();
   var html=kidsOf('').map(function(c){return treeNode(c,kw,1)}).join('');
-  var el=$('#docTree');if(el)el.innerHTML=safeEscapeHtml(html||emptyBox('在页面树空白处右键，新建目录或文档'));
+  var rootNew=(!kw&&KB_NEW.kind&&!KB_NEW.parent)?kbNewRowHtml(1):'';
+  var el=$('#docTree');if(el)el.innerHTML=safeEscapeHtml((html+rootNew)||emptyBox('在页面树空白处右键，新建目录或文档'));
+  var ni=document.getElementById('kbNewInput');
+  if(ni)bindKbNew(ni);
 }
 /* ---- 页面树拖拽排序/移动 ---- */
 var KB_DND={id:'',overId:'',pos:''};
@@ -1114,12 +1110,6 @@ function resetDocForm(){
   state.editingDoc='';
   $('#docForm').reset();$('#docFormTitle').textContent='新建文档';$('#docSubmit').textContent='保存';$('#docCancel').hidden=true;
 }
-function openDocEditor(){
-  resetDocForm();
-  state.docEditor=true;
-  renderDocView();
-  $('#docEditorCard').scrollIntoView({behavior:'smooth',block:'start'});
-}
 function cancelEditDoc(){
   resetDocForm();
   state.docEditor=false;
@@ -1163,50 +1153,52 @@ function pushDocComment(){
   $('#docCommentInput').value='';
   save();queuePush();
 }
-function createDocUnder(pid){
-  kbPrompt('新建文档','文档标题','',function(t){
-    if(!t)return;
-    var nd=addDoc(t,'','',pid||'');
-    state.viewingDoc=nd.id;
-    renderTree();renderDocView();
-    toast('文档已创建，可点击「编辑」填写内容');
-  });
+function createDocUnder(pid){beginKbNew(pid||'','doc')}
+function createDirUnder(pid){beginKbNew(pid||'','dir')}
+function beginKbNew(pid,kind){
+  KB_NEW.parent=pid||'';KB_NEW.kind=kind;
+  KB_REN='';
+  if(pid&&docOf(pid))state.treeFold[pid]=false;
+  renderTree();
 }
-function createDirUnder(pid){
-  kbPrompt('新建目录','目录名称','',function(t){
-    if(!t)return;
-    var now=Date.now();
-    var dir={id:uid(),kind:'dir',title:t,parent:pid||'',collection:'',author:'',comments:[],followed:false,content:'',createdAt:now,updatedAt:now,sample:false};
+function kbCreateNode(pid,kind,title){
+  var now=Date.now();
+  if(kind==='dir'){
+    var dir={id:uid(),kind:'dir',title:title,parent:pid||'',collection:'',author:'',comments:[],followed:false,content:'',createdAt:now,updatedAt:now,sample:false};
     db.docs.push(dir);opQueue.push({t:'docs',kind:'up',id:dir.id,at:0});
     state.treeFold[dir.id]=false;
     save();queuePush();toast('目录已创建 📁');
-  });
-}
-function kbPrompt(title,placeholder,val,cb){
-  var mask=$('#kbPromptMask'),inp=$('#kbPromptInput');
-  if(!mask||!inp){var v0=prompt(title,val);cb(v0==null?null:v0.trim());return}
-  $('#kbPromptTitle').textContent=title;
-  inp.placeholder=placeholder||'';
-  inp.value=val||'';
-  mask.hidden=false;
-  setTimeout(function(){inp.focus();inp.select()},30);
-  var closed=false;
-  function done(ok){
-    if(closed)return;closed=true;
-    mask.hidden=true;
-    inp.onkeydown=null;
-    $('#kbPromptOk').onclick=null;
-    $('#kbPromptCancel').onclick=null;
-    mask.onclick=null;
-    cb(ok?inp.value.trim():null);
+  }else{
+    var nd=addDoc(title,'','',pid||'');
+    state.viewingDoc=nd.id;persistUI();
+    startEditDoc(nd.id);
+    toast('文档已创建，继续填写内容');
   }
-  $('#kbPromptOk').onclick=function(){done(true)};
-  $('#kbPromptCancel').onclick=function(){done(false)};
-  mask.onclick=function(e){if(e.target===mask)done(false)};
-  inp.onkeydown=function(e){
-    if(e.key==='Enter'){e.preventDefault();done(true)}
-    else if(e.key==='Escape'){e.preventDefault();done(false)}
-  };
+}
+function kbNewRowHtml(depth){
+  var isDir=KB_NEW.kind==='dir';
+  return '<div class="tree-node"><div class="tree-row tree-newrow" style="padding-left:'+(Math.min(depth,6)*16)+'px"><span class="tw"></span><input class="tree-rename" id="kbNewInput" data-new="1" value="'+(isDir?'新建目录':'新建文档')+'" placeholder="'+(isDir?'目录名称':'文档标题')+'"></div></div>';
+}
+function bindKbNew(inp){
+  setTimeout(function(){inp.focus();try{inp.select()}catch(e){}},20);
+  var closed=false;
+  function finish(cancel){
+    if(closed)return;closed=true;
+    var v=(inp.value||'').trim();
+    var pid=KB_NEW.parent,kind=KB_NEW.kind;
+    KB_NEW.parent='';KB_NEW.kind='';
+    if(!cancel&&v)kbCreateNode(pid,kind,v);
+    else renderTree();
+  }
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();finish(false)}
+    else if(e.key==='Escape'){e.preventDefault();finish(true)}
+  });
+  inp.addEventListener('blur',function(){
+    setTimeout(function(){
+      if(document.getElementById('kbNewInput')===inp)finish(false);
+    },140);
+  });
 }
 function startRename(id){
   var nd=docOf(id);if(!nd)return;
@@ -1635,7 +1627,10 @@ if(docColPanelEl)docColPanelEl.addEventListener('mousedown',function(e){
   });
 })();
 $('#docSearch').addEventListener('input',function(){state.docSearch=this.value.trim();renderTree()});
-$('#docNewBtn').addEventListener('click',openDocEditor);
+$('#docNewBtn').addEventListener('click',function(){
+  var vd=docOf(state.viewingDoc);
+  beginKbNew(vd?(vd.parent||''):'','doc');
+});
 $('#docImportBtn').addEventListener('click',function(){$('#docImportFile').click()});
 $('#docImportFile').addEventListener('change',function(e){
   var fs=e.target.files;if(fs&&fs.length)importDocFiles(fs);
