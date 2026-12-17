@@ -199,6 +199,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
   .mobile-nav button.active{color:var(--teal-700);font-weight:600}
   #toast{bottom:86px}
 }
+/* 知识库视图 */
+.kb-frame-wrap{position:relative;height:calc(100vh - 240px);min-height:420px}
+.kb-frame-wrap iframe{width:100%;height:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+.kb-placeholder{display:flex;align-items:center;justify-content:center;min-height:100%;color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
@@ -209,6 +213,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
     <button class="nav-btn" data-view="note">💡 灵感速记</button>
     <button class="nav-btn" data-view="project">📁 项目跟进</button>
     <button class="nav-btn" data-view="review">📊 每周复盘</button>
+    <button class="nav-btn" data-view="knowledge">📚 知识库</button>
     <div class="side-foot">
       <button class="side-btn" data-act="sync">🔄 立即同步</button>
       <button class="side-btn" data-act="export">⬇️ 导出备份</button>
@@ -312,6 +317,23 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
       <div class="card"><h2>卡点汇总</h2><div id="blockerList"></div></div>
     </section>
 
+    <!-- 知识库 -->
+    <section id="view-knowledge" hidden>
+      <div class="card">
+        <h2 class="card-title">📚 知识库</h2>
+        <div class="form-row">
+          <span class="hint grow">MrDoc 觅思文档 · Markdown 编辑 · 文集与文档管理 · 支持分享</span>
+          <button class="btn btn-ghost" onclick="kbReload()" type="button">刷新</button>
+          <button class="btn btn-primary" onclick="kbOpenNew()" type="button">新窗口打开</button>
+        </div>
+      </div>
+      <div class="kb-frame-wrap">
+        <iframe id="kbFrame" title="知识库" hidden></iframe>
+        <div id="kbLoading" class="card kb-placeholder" hidden>知识库加载中…</div>
+        <div id="kbPlaceholder" class="card kb-placeholder">首次进入自动加载知识库，稍等片刻…</div>
+      </div>
+    </section>
+
     <div class="foot-tip">纯本地单文件应用 · 打开即用、断网可用 · 数据自动保存，并通过资料库云端双向同步 · 建议定期导出备份</div>
   </main>
 </div>
@@ -321,6 +343,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
   <button data-view="note"><span class="mi">💡</span>灵感速记</button>
   <button data-view="project"><span class="mi">📁</span>项目跟进</button>
   <button data-view="review"><span class="mi">📊</span>每周复盘</button>
+  <button data-view="knowledge"><span class="mi">📚</span>知识库</button>
 </nav>
 
 <div id="toast" role="status"></div>
@@ -645,12 +668,23 @@ function renderReview(){
 }
 
 /* ================= 视图切换 ================= */
+var KB_URL='http://172.16.55.200:10086/';
 function switchView(v){
   state.view=v;
-  ['todo','note','project','review'].forEach(function(k){$('#view-'+k).hidden=(k!==v)});
+  ['todo','note','project','review','knowledge'].forEach(function(k){$('#view-'+k).hidden=(k!==v)});
   $$('[data-view]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-view')===v)});
+  if(v==='knowledge')kbEnsure();
   window.scrollTo({top:0});
 }
+function kbEnsure(){
+  var f=$('#kbFrame');if(!f||f.getAttribute('src'))return;
+  $('#kbPlaceholder').hidden=true;$('#kbLoading').hidden=false;
+  f.setAttribute('src',KB_URL);
+  f.onload=function(){$('#kbLoading').hidden=true};
+  f.onerror=function(){$('#kbLoading').hidden=true;$('#kbPlaceholder').textContent='知识库加载失败，请点「新窗口打开」或检查 MrDoc 服务';$('#kbPlaceholder').hidden=false};
+}
+function kbReload(){var f=$('#kbFrame');if(f.getAttribute('src')){f.removeAttribute('src');kbEnsure()}else{kbEnsure()}}
+function kbOpenNew(){window.open(KB_URL,'_blank')}
 
 /* ================= 操作 ================= */
 function toastMsg(m){var el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(toastMsg._t);toastMsg._t=setTimeout(function(){el.classList.remove('show')},2600)}
