@@ -46,6 +46,7 @@
               "localId": { "type": "string" },
               "rid": { "type": "string" },
               "title": { "type": "string" },
+              "content": { "type": "string" },
               "priority": { "type": "string", "enum": ["high", "mid", "low"] },
               "due": { "type": "string" },
               "done": { "type": "boolean" },

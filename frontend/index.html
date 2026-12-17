@@ -89,6 +89,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
 .check{width:20px;height:20px;accent-color:var(--teal-600);flex:none;margin-top:3px;cursor:pointer}
 .todo-main{flex:1;min-width:0}
 .todo-title{font-weight:500;word-break:break-all}
+.todo-content{font-size:13px;color:#475569;word-break:break-all;margin-top:3px;white-space:pre-wrap}
+.todo.done .todo-content{text-decoration:line-through;color:var(--muted)}
 .todo.done .todo-title{text-decoration:line-through;color:var(--muted)}
 .todo-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:5px}
 .prio{font-size:11px;padding:1px 8px;border-radius:99px;color:#fff;flex:none}
@@ -249,7 +251,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500
       <div class="card">
         <h2 class="card-title" id="todoFormTitle">新增待办</h2>
         <form id="todoForm" class="form-row">
-          <input id="todoTitle" type="text" class="grow" placeholder="要做什么？（必填）" required>
+          <input id="todoTitle" type="text" class="grow" placeholder="标题（必填）" required>
+          <textarea id="todoContent" rows="2" placeholder="补充内容（可选，回车换行）…"></textarea>
           <select id="todoPrio" title="优先级">
             <option value="high">🔴 高优先级</option>
             <option value="mid" selected>🟢 中优先级</option>
@@ -355,7 +358,7 @@ var state={view:'todo',noteFilter:'',editingProject:'',editingTodo:''};
 function defaults(){return{todos:[],notes:[],projects:[],meta:{sampleCleared:false}}}
 function normalize(d){var o=defaults();d=d||{};['todos','notes','projects'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k]});
   o.meta=Object.assign(o.meta,d.meta||{});
-  o.todos.forEach(function(t){t.id=t.id||uid();t.due=t.due||today();t.priority=ORD[t.priority]!=null?t.priority:'mid';t.postponed=t.postponed||0;t.updatedAt=t.updatedAt||Date.now();t.createdAt=t.createdAt||Date.now();t.doneAt=t.done?t.doneAt||null:null;t.sample=!!t.sample;t.projectId=t.projectId||''});
+  o.todos.forEach(function(t){t.id=t.id||uid();t.due=t.due||today();t.priority=ORD[t.priority]!=null?t.priority:'mid';t.postponed=t.postponed||0;t.updatedAt=t.updatedAt||Date.now();t.createdAt=t.createdAt||Date.now();t.doneAt=t.done?t.doneAt||null:null;t.sample=!!t.sample;t.projectId=t.projectId||'';t.content=(t.content||'').trim()});
   o.notes.forEach(function(n){n.id=n.id||uid();n.tags=Array.isArray(n.tags)?n.tags:[];n.updatedAt=n.updatedAt||Date.now();n.createdAt=n.createdAt||Date.now();n.sample=!!n.sample});
   o.projects.forEach(function(p){p.id=p.id||uid();['name','stage','next','blocker'].forEach(function(k){p[k]=(p[k]||'').trim()});if(!p.name)p.name='未命名项目';p.updatedAt=p.updatedAt||Date.now();p.createdAt=p.createdAt||Date.now();p.sample=!!p.sample});
   return o}
@@ -373,12 +376,12 @@ function seedSample(){
     {id:'p1',name:'Q4 季度复盘报告',stage:'撰写中',next:'汇总各组数据，完成第二章节',blocker:'',sample:true,createdAt:now,updatedAt:now},
     {id:'p2',name:'数据迁移工具开发',stage:'联调测试',next:'打通目标网段 SSH 免密后重跑同步',blocker:'目标网段免密未配置，fpsync 传输中断',sample:true,createdAt:now,updatedAt:now}];
   d.todos=[
-    {id:'t1',title:'整理季度 OKR 初稿',priority:'high',due:yd,done:false,doneAt:null,postponed:0,projectId:'p1',sample:true,createdAt:now,updatedAt:now},
-    {id:'t2',title:'回复客户合作邮件',priority:'high',due:t,done:false,doneAt:null,postponed:0,projectId:'',sample:true,createdAt:now,updatedAt:now},
-    {id:'t3',title:'准备周会演示材料',priority:'mid',due:t,done:false,doneAt:null,postponed:0,projectId:'p1',sample:true,createdAt:now,updatedAt:now},
-    {id:'t4',title:'补充联调用例清单',priority:'mid',due:f2,done:false,doneAt:null,postponed:0,projectId:'p2',sample:true,createdAt:now,updatedAt:now},
-    {id:'t5',title:'阅读《深度工作》第 3 章',priority:'low',due:f3,done:false,doneAt:null,postponed:0,projectId:'',sample:true,createdAt:now,updatedAt:now},
-    {id:'t6',title:'更新项目排期表',priority:'mid',due:yd,done:true,doneAt:now-86400000,postponed:0,projectId:'p1',sample:true,createdAt:now-172800000,updatedAt:now-86400000}];
+    {id:'t1',title:'整理季度 OKR 初稿',content:'先拉各小组的 H2 完成率数据，按季度目标逐条对齐，输出到共享文档。',priority:'high',due:yd,done:false,doneAt:null,postponed:0,projectId:'p1',sample:true,createdAt:now,updatedAt:now},
+    {id:'t2',title:'回复客户合作邮件',content:'重点确认交付时间线和验收标准，报价细节让商务跟进。',priority:'high',due:t,done:false,doneAt:null,postponed:0,projectId:'',sample:true,createdAt:now,updatedAt:now},
+    {id:'t3',title:'准备周会演示材料',content:'',priority:'mid',due:t,done:false,doneAt:null,postponed:0,projectId:'p1',sample:true,createdAt:now,updatedAt:now},
+    {id:'t4',title:'补充联调用例清单',content:'覆盖跨网段免密失败、磁盘空间不足两类异常场景。',priority:'mid',due:f2,done:false,doneAt:null,postponed:0,projectId:'p2',sample:true,createdAt:now,updatedAt:now},
+    {id:'t5',title:'阅读《深度工作》第 3 章',content:'',priority:'low',due:f3,done:false,doneAt:null,postponed:0,projectId:'',sample:true,createdAt:now,updatedAt:now},
+    {id:'t6',title:'更新项目排期表',content:'',priority:'mid',due:yd,done:true,doneAt:now-86400000,postponed:0,projectId:'p1',sample:true,createdAt:now-172800000,updatedAt:now-86400000}];
   d.notes=[
     {id:'n1',text:'周报自动化：把磁盘检查日志汇总成表格，每周一自动发送。',tags:['自动化','运维'],sample:true,createdAt:now-3600000,updatedAt:now-3600000},
     {id:'n2',text:'产品灵感：给工作台加一个「今日焦点」模式，只看逾期和卡点。',tags:['产品','灵感'],sample:true,createdAt:now-7200000,updatedAt:now-7200000}];
@@ -408,11 +411,11 @@ function setSync(st,serverTime){
   else if(st==='error')txt.textContent='同步失败 · 点击重试';
 }
 function findRec(t,id){var arr=t==='todos'?db.todos:t==='notes'?db.notes:db.projects;return arr.find(function(x){return x.id===id})}
-function toServerTodo(t){return{localId:t.id,rid:t.rid||undefined,title:t.title||'',priority:t.priority,due:t.due,done:!!t.done,doneAt:Number(t.doneAt||0),projectId:t.projectId||'',postponed:Number(t.postponed||0),createdAt:Number(t.createdAt||Date.now()),updatedAt:Number(t.updatedAt||Date.now()),sample:!!t.sample}}
+function toServerTodo(t){return{localId:t.id,rid:t.rid||undefined,title:t.title||'',content:t.content||'',priority:t.priority,due:t.due,done:!!t.done,doneAt:Number(t.doneAt||0),projectId:t.projectId||'',postponed:Number(t.postponed||0),createdAt:Number(t.createdAt||Date.now()),updatedAt:Number(t.updatedAt||Date.now()),sample:!!t.sample}}
 function toServerNote(n){return{localId:n.id,rid:n.rid||undefined,content:n.text||'',tags:(n.tags||[]).join(' '),createdAt:Number(n.createdAt||Date.now()),updatedAt:Number(n.updatedAt||Date.now()),sample:!!n.sample}}
 function toServerProject(p){return{localId:p.id,rid:p.rid||undefined,name:p.name||'',stage:p.stage||'',next:p.next||'',blocker:p.blocker||'',createdAt:Number(p.createdAt||Date.now()),updatedAt:Number(p.updatedAt||Date.now()),sample:!!p.sample}}
 var TOSERVER={todos:toServerTodo,notes:toServerNote,projects:toServerProject};
-function fromServerTodo(r){return{id:r.localId,rid:r.rid||'',title:r.title||'',priority:P2K[r.priority]||'mid',due:(r.due||'').slice(0,10)||today(),done:!!r.done,doneAt:r.doneAt||null,projectId:r.projectId||'',postponed:r.postponed||0,createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
+function fromServerTodo(r){return{id:r.localId,rid:r.rid||'',title:r.title||'',content:(r.content||'').trim(),priority:P2K[r.priority]||'mid',due:(r.due||'').slice(0,10)||today(),done:!!r.done,doneAt:r.doneAt||null,projectId:r.projectId||'',postponed:r.postponed||0,createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
 function fromServerNote(r){return{id:r.localId,rid:r.rid||'',text:r.content||'',tags:(r.tags||'').trim()?r.tags.trim().split(/\s+/):[],createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
 function fromServerProject(r){return{id:r.localId,rid:r.rid||'',name:(r.name||'').trim()||'未命名项目',stage:(r.stage||'').trim(),next:(r.next||'').trim(),blocker:(r.blocker||'').trim(),createdAt:r.createdAt||Date.now(),updatedAt:r.updatedAt||Date.now(),sample:!!r.sample}}
 var FROMSERVER={todos:fromServerTodo,notes:fromServerNote,projects:fromServerProject};
@@ -527,7 +530,9 @@ function todoItem(td){
   var p=projectOf(td.projectId);
   return '<div class="todo '+(td.done?'done':'')+((!td.done&&td.postponed>0)?' overdue':'')+'">'+
     '<input type="checkbox" class="check" data-act="toggle-done" data-id="'+td.id+'"'+(td.done?' checked':'')+' aria-label="标记完成">'+
-    '<div class="todo-main"><div class="todo-title">'+escapeHtml(td.title)+'<'+'/div><div class="todo-meta">'+
+    '<div class="todo-main"><div class="todo-title">'+escapeHtml(td.title)+'<'+'/div>'+
+    (td.content?'<div class="todo-content">'+escapeHtml(td.content)+'<'+'/div>':'')+
+    '<div class="todo-meta">'+
     '<span class="prio '+td.priority+'">'+PRIOS[td.priority].label+'优先<'+'/span>'+
     (p?'<span class="mini-chip proj-chip">📁 '+escapeHtml(p.name)+'<'+'/span>':'')+
     (td.postponed>0?'<span class="mini-chip postpone-chip">⏱ 已顺延 '+td.postponed+' 次<'+'/span>':'')+
@@ -673,15 +678,15 @@ function delTodo(id){
   if(state.editingTodo===id)cancelEditTodo();
   save();queuePush();toast('已删除');
 }
-function addTodo(title,prio,due,pid){
-  var rec={id:uid(),title:title,priority:prio,due:due||today(),done:false,doneAt:null,postponed:0,projectId:pid||'',createdAt:Date.now(),updatedAt:Date.now()};
+function addTodo(title,content,prio,due,pid){
+  var rec={id:uid(),title:title,content:content||'',priority:prio,due:due||today(),done:false,doneAt:null,postponed:0,projectId:pid||'',createdAt:Date.now(),updatedAt:Date.now()};
   db.todos.push(rec);opQueue.push({t:'todos',kind:'up',id:rec.id,at:0});
   save();queuePush();return rec;
 }
 function startEditTodo(id){
   var td=db.todos.find(function(x){return x.id===id});if(!td)return;
   state.editingTodo=id;
-  $('#todoTitle').value=td.title;$('#todoPrio').value=td.priority;$('#todoDue').value=td.due||today();
+  $('#todoTitle').value=td.title;$('#todoContent').value=td.content||'';$('#todoPrio').value=td.priority;$('#todoDue').value=td.due||today();
   $('#todoProject').value=db.projects.some(function(p){return p.id===td.projectId})?td.projectId:'';
   $('#todoFormTitle').textContent='编辑待办';$('#todoSubmit').textContent='保存修改';$('#todoCancel').hidden=false;
   switchView('todo');
@@ -729,7 +734,7 @@ function cancelEditProject(){
 function quickAddTodo(pid){
   var input=document.querySelector('.quick-input[data-id="'+pid+'"]');if(!input)return;
   var v=input.value.trim();if(!v){toast('先输入任务内容');return}
-  addTodo(v,'mid',today(),pid);toast('已添加到项目待办');
+  addTodo(v,'','mid',today(),pid);toast('已添加到项目待办');
 }
 function setTagFilter(tg){state.noteFilter=tg;renderNotes()}
 function doExport(){
@@ -787,12 +792,13 @@ document.addEventListener('keydown',function(e){
 $('#todoForm').addEventListener('submit',function(e){
   e.preventDefault();
   var title=$('#todoTitle').value.trim();if(!title)return;
+  var content=$('#todoContent').value.trim();
   var btn=$('#todoSubmit');btn.disabled=true;setTimeout(function(){btn.disabled=false},400);
   if(state.editingTodo){
     var td=db.todos.find(function(x){return x.id===state.editingTodo});
-    if(td){td.title=title;td.priority=$('#todoPrio').value;td.due=$('#todoDue').value||today();td.projectId=$('#todoProject').value;touch(td);opQueue.push({t:'todos',kind:'up',id:td.id,at:0});toast('待办已更新')}
+    if(td){td.title=title;td.content=content;td.priority=$('#todoPrio').value;td.due=$('#todoDue').value||today();td.projectId=$('#todoProject').value;touch(td);opQueue.push({t:'todos',kind:'up',id:td.id,at:0});toast('待办已更新')}
   }else{
-    addTodo(title,$('#todoPrio').value,$('#todoDue').value||today(),$('#todoProject').value);
+    addTodo(title,content,$('#todoPrio').value,$('#todoDue').value||today(),$('#todoProject').value);
     toast('已添加待办');
   }
   cancelEditTodo();save();queuePush();

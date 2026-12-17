@@ -47,6 +47,7 @@ function rowToTodo(r) {
     rid: r.record_id,
     localId: s(r["本地ID"]),
     title: s(r["任务内容"]),
+    content: s(r["内容"]),
     priority: s(r["优先级"]) || "中",
     due: typeof r["截止日期"] === "string" ? r["截止日期"].slice(0, 10) : "",
     done: !!r["完成"],
@@ -86,6 +87,7 @@ function rowToProject(r) {
 function todoProps(u) {
   var p = {
     "任务内容": { text: clip(u.title, 500) || " " },
+    "内容": { text: clip(u.content, 2000) || " " },
     "优先级": { select: PRIO_MAP[u.priority] || "中" },
     "完成": { checkbox: !!u.done },
     "所属项目": { text: clip(u.projectId, 100) || " " },
