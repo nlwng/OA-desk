@@ -291,17 +291,6 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .md-body ul,.md-body ol{padding-left:22px;margin:6px 0}
 .md-body img{max-width:100%;border-radius:8px;margin:6px 0;border:1px solid var(--line)}
 .md-body hr{border:none;border-top:1px solid var(--line);margin:12px 0}
-.kb-sel{position:relative;flex:none}
-.kb-sel input{min-height:42px;width:140px;padding:8px 26px 8px 12px;font-size:13px;border-radius:10px}
-.kb-sel input:hover{border-color:#cbd5e1;background:#f8fafc}
-.kb-sel input:focus{border-color:#cbd5e1;box-shadow:none}
-.kb-sel-arrow{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:9px;color:#94a3b8;pointer-events:none}
-.kb-sel-panel{position:absolute;left:0;top:calc(100% + 4px);width:140px;max-height:240px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(15,23,42,.12);z-index:60;padding:4px}
-.kb-sel-item{display:block;width:100%;min-height:32px;text-align:left;border:none;background:transparent;padding:6px 10px;border-radius:6px;font-size:13px;color:#334155;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
-.kb-sel-item .ic{display:inline-block;font-size:13px;width:18px;text-align:center;margin-right:2px;vertical-align:-1px}
-.kb-sel-item:hover{background:#eff6ff}
-.kb-sel-item.sel{background:#dbeafe;color:var(--blue-700);font-weight:600}
-.kb-sel-empty{padding:10px;font-size:12.5px;color:#94a3b8;text-align:center}
 .doc-page-flex{display:flex;gap:22px;align-items:flex-start}
 .doc-page-main{flex:1;min-width:0}
 .doc-toc{width:192px;flex:none;position:sticky;top:12px;max-height:calc(100vh - 130px);overflow-y:auto;border-left:2px solid var(--line);padding:2px 0 2px 12px;font-size:12.5px}
@@ -495,11 +484,6 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
             <h2 class="card-title" id="docFormTitle">新建文档</h2>
             <form class="form-row" id="docForm">
               <input class="grow" id="docTitle" placeholder="文档标题（必填）" required type="text">
-              <div class="kb-sel" id="docColSel">
-                <input id="docCollection" placeholder="所属目录（文集），可下拉选择或输入新名称" autocomplete="off" type="text">
-                <span class="kb-sel-arrow">▼</span>
-                <div class="kb-sel-panel" id="docColPanel" hidden></div>
-              </div>
               <button class="btn btn-primary" id="docSubmit" type="submit">保存</button>
               <button class="btn btn-ghost" id="docImgBtn" type="button">🖼 插入图片</button>
               <button class="btn btn-ghost" hidden id="docCancel" type="button">取消编辑</button>
@@ -1022,28 +1006,6 @@ function kbDropMove(dragId,targetId,pos){
   opQueue.push({t:'docs',kind:'up',id:drag.id,at:0});
   save();queuePush();persistUI();
 }
-function dirColOptions(kw){
-  var out=[];
-  function walk(pid,depth){
-    db.docs.filter(function(x){return x.kind==='dir'&&x.parent===pid}).sort(cmpNode).forEach(function(d){
-      if(!kw||d.title.toLowerCase().indexOf(kw)>=0)out.push({title:d.title,depth:depth});
-      walk(d.id,depth+1);
-    });
-  }
-  walk('',0);
-  return out;
-}
-function renderDocColPanel(){
-  var inp=$('#docCollection'),panel=$('#docColPanel');
-  if(!inp||!panel)return;
-  var cur=inp.value.trim();
-  var rows=dirColOptions(cur.toLowerCase()).map(function(o){
-    return '<button type="button" class="kb-sel-item'+(o.title===cur?' sel':'')+'" data-dir="'+escapeHtml(o.title)+'" style="padding-left:'+(10+o.depth*14)+'px"><span class="ic">📁</span>'+escapeHtml(o.title)+'</button>';
-  }).join('');
-  panel.innerHTML=rows||'<div class="kb-sel-empty">输入名称，保存时将自动创建目录</div>';
-  panel.hidden=false;
-}
-function closeDocColPanel(){var p=$('#docColPanel');if(p)p.hidden=true}
 function renderKbTopbar(){
   var c=docOf(state.viewingDoc),has=!!c,pr=state.presenting,isDir=has&&c.kind==='dir';
   $('#docSearchBtn').hidden=pr;$('#docHelpBtn').hidden=pr;
@@ -1182,7 +1144,7 @@ function viewDoc(id){
 function startEditDoc(id){
   var c=docOf(id);if(!c||c.kind==='dir')return;
   state.editingDoc=id;state.docEditor=true;state.presenting=false;
-  $('#docTitle').value=c.title;var pd=docOf(c.parent);$('#docCollection').value=(pd&&pd.kind==='dir')?pd.title:'';$('#docContent').value=c.content;
+  $('#docTitle').value=c.title;$('#docContent').value=c.content;
   $('#docFormTitle').textContent='编辑文档';$('#docSubmit').textContent='保存修改';$('#docCancel').hidden=false;
   renderTree();renderDocView();
   $('#docEditorCard').scrollIntoView({behavior:'smooth',block:'start'});
@@ -1659,45 +1621,17 @@ $('#docForm').addEventListener('submit',function(e){
   e.preventDefault();
   var title=$('#docTitle').value.trim();if(!title){toast('先写个标题');return}
   var content=$('#docContent').value;
-  var collection=$('#docCollection').value.trim();
   var btn=$('#docSubmit');btn.disabled=true;setTimeout(function(){btn.disabled=false},400);
-  var parentPid='';
-  if(collection){
-    var ddir=db.docs.find(function(x){return x.kind==='dir'&&x.title===collection});
-    if(ddir)parentPid=ddir.id;
-    else{
-      var now0=Date.now();
-      var ndir={id:uid(),kind:'dir',title:collection,parent:'',collection:'',author:'',comments:[],followed:false,content:'',createdAt:now0,updatedAt:now0,sample:false};
-      db.docs.push(ndir);opQueue.push({t:'docs',kind:'up',id:ndir.id,at:0});
-      parentPid=ndir.id;
-    }
-  }
   if(state.editingDoc){
     var c=docOf(state.editingDoc);
-    if(c){c.title=title;c.content=content;c.collection='';if(parentPid)c.parent=parentPid;c.author=KB_ME;touch(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});toast('文档已更新')}
+    if(c){c.title=title;c.content=content;c.collection='';c.author=KB_ME;touch(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});toast('文档已更新')}
   }else{
-    addDoc(title,content,'',parentPid);
+    addDoc(title,content,'','');
     toast('已保存文档 📝');
   }
   cancelEditDoc();save();queuePush();
 });
 $('#docCancel').addEventListener('click',cancelEditDoc);
-(function(){
-  var inp=$('#docCollection');
-  if(!inp)return;
-  inp.addEventListener('focus',renderDocColPanel);
-  inp.addEventListener('input',renderDocColPanel);
-  inp.addEventListener('blur',function(){setTimeout(closeDocColPanel,160)});
-})();
-var docColPanelEl=$('#docColPanel');
-if(docColPanelEl)docColPanelEl.addEventListener('mousedown',function(e){
-  var it=e.target&&e.target.closest?e.target.closest('.kb-sel-item'):null;
-  if(!it)return;
-  e.preventDefault();
-  var inp=$('#docCollection');
-  if(inp)inp.value=it.getAttribute('data-dir')||'';
-  closeDocColPanel();
-});
 (function(){
   var tree=$('#docTree');if(!tree)return;
   tree.addEventListener('dragstart',function(e){
