@@ -10,109 +10,292 @@
         "properties": {},
         "additionalProperties": false
       },
-      "outputSchema": { "type": "object" },
+      "outputSchema": {
+        "type": "object"
+      },
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
       },
-      "_meta": { "wb/visibility": ["ui", "agent"], "wb/timeoutMs": 12000 }
+      "_meta": {
+        "wb/visibility": [
+          "ui",
+          "agent"
+        ],
+        "wb/timeoutMs": 12000
+      }
     },
     {
       "name": "push_changes",
-      "description": "批量推送前端变更到数据表（待办/灵感/项目的新增、更新、删除），返回保存结果与新记录 ID 映射",
+      "description": "批量推送前端变更到数据表（待办/灵感/项目/知识库文档的新增、更新、删除），返回保存结果与新记录 ID 映射",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "todos": { "$ref": "#/$defs/todoOps" },
-          "notes": { "$ref": "#/$defs/noteOps" },
-          "projects": { "$ref": "#/$defs/projectOps" }
+          "todos": {
+            "$ref": "#/$defs/todoOps"
+          },
+          "notes": {
+            "$ref": "#/$defs/noteOps"
+          },
+          "projects": {
+            "$ref": "#/$defs/projectOps"
+          },
+          "docs": {
+            "$ref": "#/$defs/docOps"
+          }
         },
         "$defs": {
           "todoOps": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "upserts": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/todoRec" } },
-              "deletes": { "type": "array", "maxItems": 60, "items": { "type": "string" } }
+              "upserts": {
+                "type": "array",
+                "maxItems": 60,
+                "items": {
+                  "$ref": "#/$defs/todoRec"
+                }
+              },
+              "deletes": {
+                "type": "array",
+                "maxItems": 60,
+                "items": {
+                  "type": "string"
+                }
+              }
             }
           },
           "todoRec": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["localId"],
+            "required": [
+              "localId"
+            ],
             "properties": {
-              "localId": { "type": "string" },
-              "rid": { "type": "string" },
-              "title": { "type": "string" },
-              "content": { "type": "string" },
-              "priority": { "type": "string", "enum": ["high", "mid", "low"] },
-              "due": { "type": "string" },
-              "done": { "type": "boolean" },
-              "doneAt": { "type": "number" },
-              "projectId": { "type": "string" },
-              "postponed": { "type": "number" },
-              "createdAt": { "type": "number" },
-              "updatedAt": { "type": "number" },
-              "sample": { "type": "boolean" }
+              "localId": {
+                "type": "string"
+              },
+              "rid": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "mid",
+                  "low"
+                ]
+              },
+              "due": {
+                "type": "string"
+              },
+              "done": {
+                "type": "boolean"
+              },
+              "doneAt": {
+                "type": "number"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "postponed": {
+                "type": "number"
+              },
+              "createdAt": {
+                "type": "number"
+              },
+              "updatedAt": {
+                "type": "number"
+              },
+              "sample": {
+                "type": "boolean"
+              }
             }
           },
           "noteOps": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "upserts": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/noteRec" } },
-              "deletes": { "type": "array", "maxItems": 60, "items": { "type": "string" } }
+              "upserts": {
+                "type": "array",
+                "maxItems": 60,
+                "items": {
+                  "$ref": "#/$defs/noteRec"
+                }
+              },
+              "deletes": {
+                "type": "array",
+                "maxItems": 60,
+                "items": {
+                  "type": "string"
+                }
+              }
             }
           },
           "noteRec": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["localId"],
+            "required": [
+              "localId"
+            ],
             "properties": {
-              "localId": { "type": "string" },
-              "rid": { "type": "string" },
-              "content": { "type": "string" },
-              "tags": { "type": "string" },
-              "createdAt": { "type": "number" },
-              "updatedAt": { "type": "number" },
-              "sample": { "type": "boolean" }
+              "localId": {
+                "type": "string"
+              },
+              "rid": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "number"
+              },
+              "updatedAt": {
+                "type": "number"
+              },
+              "sample": {
+                "type": "boolean"
+              }
             }
           },
           "projectOps": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "upserts": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/projectRec" } },
-              "deletes": { "type": "array", "maxItems": 60, "items": { "type": "string" } }
+              "upserts": {
+                "type": "array",
+                "maxItems": 60,
+                "items": {
+                  "$ref": "#/$defs/projectRec"
+                }
+              },
+              "deletes": {
+                "type": "array",
+                "maxItems": 60,
+                "items": {
+                  "type": "string"
+                }
+              }
             }
           },
           "projectRec": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["localId"],
+            "required": [
+              "localId"
+            ],
             "properties": {
-              "localId": { "type": "string" },
-              "rid": { "type": "string" },
-              "name": { "type": "string" },
-              "stage": { "type": "string" },
-              "next": { "type": "string" },
-              "blocker": { "type": "string" },
-              "createdAt": { "type": "number" },
-              "updatedAt": { "type": "number" },
-              "sample": { "type": "boolean" }
+              "localId": {
+                "type": "string"
+              },
+              "rid": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "stage": {
+                "type": "string"
+              },
+              "next": {
+                "type": "string"
+              },
+              "blocker": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "number"
+              },
+              "updatedAt": {
+                "type": "number"
+              },
+              "sample": {
+                "type": "boolean"
+              }
+            }
+          },
+          "docOps": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "upserts": {
+                "type": "array",
+                "maxItems": 60,
+                "items": {
+                  "$ref": "#/$defs/docRec"
+                }
+              },
+              "deletes": {
+                "type": "array",
+                "maxItems": 60,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "docRec": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "localId"
+            ],
+            "properties": {
+              "localId": {
+                "type": "string"
+              },
+              "rid": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "collection": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "number"
+              },
+              "updatedAt": {
+                "type": "number"
+              },
+              "sample": {
+                "type": "boolean"
+              }
             }
           }
         }
       },
-      "outputSchema": { "type": "object" },
+      "outputSchema": {
+        "type": "object"
+      },
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": false
       },
-      "_meta": { "wb/visibility": ["ui", "agent"], "wb/timeoutMs": 12000 }
+      "_meta": {
+        "wb/visibility": [
+          "ui",
+          "agent"
+        ],
+        "wb/timeoutMs": 12000
+      }
     }
   ]
 }
