@@ -220,12 +220,24 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
   .mobile-nav button .mi{font-size:20px;line-height:1}
   .mobile-nav button.active{color:var(--teal-700);font-weight:600}
   #toast{bottom:86px}
+  .kb-layout{flex-direction:column}
+  .kb-side{width:100%}
+  .kb-collections{flex-direction:row;flex-wrap:wrap}
 }
 /* 知识库视图 */
-.kb-toolbar{margin:14px 0 10px}
+.kb-layout{display:flex;gap:14px;align-items:flex-start}
+.kb-side{width:176px;flex:none;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 10px}
+.kb-side-title{font-size:12px;font-weight:700;color:var(--muted);padding:0 4px;margin-bottom:8px}
+.kb-collections{display:flex;flex-direction:column;gap:6px}
+.kb-collections .chip{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;border-radius:8px;min-height:34px;padding:6px 10px;font-size:13px;text-align:left}
+.kb-main{flex:1;min-width:0}
+.kb-toolbar{margin:0 0 10px}
 .doc-card .doc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.doc-preview{font-size:13px;color:var(--muted);margin:6px 0 8px;white-space:pre-wrap}
+.doc-card .doc-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-ops{margin-left:auto;display:flex;gap:6px;flex:none}
+.doc-preview{font-size:13px;color:var(--muted);margin:6px 0 2px;white-space:pre-wrap}
 .doc-view .doc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.doc-view .doc-head .op-btn{margin-left:auto}
 .md-body{line-height:1.75;font-size:14px;overflow-wrap:break-word}
 .md-body h2,.md-body h3,.md-body h4,.md-body h5{margin:14px 0 8px}
 .md-body pre{background:#f1f5f9;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow:auto;font-size:13px}
@@ -372,12 +384,19 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
           <textarea id="docContent" placeholder="Markdown 内容…支持标题 / 列表 / 粗体 / 代码块 / 引用 / 链接" rows="8"></textarea>
         </form>
       </div>
-      <div class="form-row kb-toolbar">
-        <input class="grow" id="docSearch" placeholder="搜索标题 / 内容 / 文集…" type="text">
+      <div class="kb-layout">
+        <aside class="kb-side">
+          <div class="kb-side-title">📁 文集</div>
+          <div class="kb-collections" id="docCollections"></div>
+        </aside>
+        <div class="kb-main">
+          <div class="form-row kb-toolbar">
+            <input class="grow" id="docSearch" placeholder="搜索标题 / 内容 / 文集…" type="text">
+          </div>
+          <div id="docList"></div>
+          <div hidden id="docView"></div>
+        </div>
       </div>
-      <div class="chips" id="docCollections"></div>
-      <div id="docList"></div>
-      <div hidden id="docView"></div>
     </section>
 
     <div class="foot-tip">纯本地单文件应用 · 打开即用、断网可用 · 数据自动保存，并通过资料库云端双向同步 · 建议定期导出备份</div>
@@ -740,12 +759,14 @@ function renderDocs(){
   $('#docList').innerHTML=safeEscapeHtml(list.length?list.map(function(c){
     var pv=c.content.replace(/[#>*`]|\n+/g,' ').trim().slice(0,60);
     return '<div class="card doc-card"><div class="doc-head"><b>'+escapeHtml(c.title)+'<'+'/b>'+
-      (c.collection?'<span class="tag">📁 '+escapeHtml(c.collection)+'<'+'/span>':'')+'<'+'/div>'+
-      '<div class="doc-preview">'+escapeHtml(pv)+(c.content.replace(/\s/g,'').length>60?'…':'')+'<'+'/div>'+
-      '<div class="note-foot"><span class="mini-time">'+fmtTime(c.updatedAt)+'<'+'/span>'+
+      (c.collection?'<span class="tag">📁 '+escapeHtml(c.collection)+'<'+'/span>':'')+
+      '<span class="doc-ops">'+
       '<button class="op-btn" data-act="view-doc" data-id="'+c.id+'" type="button">查看<'+'/button>'+
       '<button class="op-btn" data-act="edit-doc" data-id="'+c.id+'" type="button">编辑<'+'/button>'+
-      '<button class="op-btn del" data-act="del-doc" data-id="'+c.id+'" type="button">删除<'+'/button><'+'/div><'+'/div>';
+      '<button class="op-btn del" data-act="del-doc" data-id="'+c.id+'" type="button">删除<'+'/button>'+
+      '<'+'/span><'+'/div>'+
+      '<div class="doc-preview">'+escapeHtml(pv)+(c.content.replace(/\s/g,'').length>60?'…':'')+'<'+'/div>'+
+      '<div class="mini-time">更新于 '+fmtTime(c.updatedAt)+'<'+'/div><'+'/div>';
   }).join(''):emptyBox('没有文档，写第一篇吧 📝'));
 }
 function addDoc(title,content,collection){
