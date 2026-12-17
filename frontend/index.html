@@ -258,7 +258,9 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .tree-row .tw{width:13px;flex:none;font-size:10px;color:#94a3b8;border:none;background:transparent;cursor:pointer;padding:0;font-family:inherit}
 .tree-row .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .tree-row b{font-size:11px;color:#94a3b8;font-weight:500;flex:none}
-.tree-newrow{cursor:text;background:#fafcfe}
+.tree-newrow{cursor:text;background:#fafcfe;gap:4px}
+.tree-newrow .tt{flex:none}
+.tree-newrow:hover{background:#fafcfe}
 .tree-row.flash{animation:treeFlash 1.6s ease-out}
 @keyframes treeFlash{0%{background:#eff6ff;box-shadow:inset 2px 0 0 #3b82f6}100%{background:transparent;box-shadow:inset 2px 0 0 rgba(59,130,246,0)}}
 .kb-confirm-mask{position:fixed;inset:0;background:rgba(15,23,42,.28);z-index:100;display:flex;align-items:center;justify-content:center}
