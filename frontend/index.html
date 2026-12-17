@@ -259,6 +259,10 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 .tree-row .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .tree-row b{font-size:11px;color:#94a3b8;font-weight:500;flex:none}
 .tree-group .tt{font-weight:600}
+.tree-row.dragging{opacity:.35}
+.tree-row.drop-in{background:#eff6ff!important;box-shadow:inset 0 0 0 1.5px #93c5fd;color:var(--blue-700)}
+.tree-row.drop-before{box-shadow:inset 0 2px 0 #3b82f6}
+.tree-row.drop-after{box-shadow:inset 0 -2px 0 #3b82f6}
 .kb-main{flex:1;min-width:0}
 .doc-page{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 26px 26px}
 .doc-page h1{font-size:21px;font-weight:800;margin-bottom:6px}
@@ -915,7 +919,7 @@ function docCrumbOf(c){
   return chain;
 }
 function fmtCNDate(ts){var d=new Date(ts);return d.getFullYear()+'年'+pad2(d.getMonth()+1)+'月'+d.getDate()+'日'}
-function cmpNode(a,b){if(a.kind!==b.kind)return a.kind==='dir'?-1:1;return a.title.localeCompare(b.title,'zh')}
+function cmpNode(a,b){if(a.kind!==b.kind)return a.kind==='dir'?-1:1;var oa=a.order,ob=b.order;if(typeof oa==='number'&&typeof ob==='number'&&oa!==ob)return oa-ob;return a.title.localeCompare(b.title,'zh')}
 function kidsOf(id){return db.docs.filter(function(x){return x.parent===id}).sort(cmpNode)}
 function dirList(){return db.docs.filter(function(x){return x.kind==='dir'})}
 function treeNode(c,kw,depth){
@@ -933,12 +937,63 @@ function treeNode(c,kw,depth){
   var nameHtml=KB_REN===c.id
     ?'<input class="tree-rename" data-rename="'+c.id+'" value="'+escapeHtml(c.title)+'">'
     :'<span class="tt">'+(isDir?'📁 ':'📄 ')+escapeHtml(c.title)+'</span>';
-  return '<div class="tree-node"><button class="tree-row'+(state.viewingDoc===c.id?' active':'')+'" data-act="'+(isDir?'dir-click':'open-doc')+'" data-id="'+c.id+'" style="padding-left:'+(Math.min(depth,6)*16)+'px" type="button">'+arrow+nameHtml+'</button>'+kidHtml+'</div>';
+  return '<div class="tree-node"><button class="tree-row'+(state.viewingDoc===c.id?' active':'')+'" draggable="true" data-act="'+(isDir?'dir-click':'open-doc')+'" data-id="'+c.id+'" style="padding-left:'+(Math.min(depth,6)*16)+'px" type="button">'+arrow+nameHtml+'</button>'+kidHtml+'</div>';
 }
 function renderTree(){
   var kw=(state.docSearch||'').toLowerCase();
   var html=kidsOf('').map(function(c){return treeNode(c,kw,1)}).join('');
   var el=$('#docTree');if(el)el.innerHTML=safeEscapeHtml(html||emptyBox('在页面树空白处右键，新建目录或文档'));
+}
+/* ---- 页面树拖拽排序/移动 ---- */
+var KB_DND={id:'',overId:'',pos:''};
+function isDescendantOf(id,anc){
+  var c=docOf(id),guard=0;
+  while(c&&c.parent&&guard++<50){if(c.parent===anc)return true;c=docOf(c.parent)}
+  return false;
+}
+function dndClearMarks(){
+  KB_DND.overId='';KB_DND.pos='';
+  var rows=document.querySelectorAll('.kb-tree .tree-row');
+  for(var i=0;i<rows.length;i++)rows[i].classList.remove('drop-in','drop-before','drop-after');
+}
+function dndPosOf(e,row){
+  var r=row.getBoundingClientRect();
+  var ratio=(e.clientY-r.top)/(r.height||30);
+  var c=docOf(row.getAttribute('data-id'));
+  if(ratio<0.28)return 'before';
+  if(ratio>0.72)return 'after';
+  return (c&&c.kind==='dir')?'in':'after';
+}
+function dndMark(row,pos){
+  var id=row.getAttribute('data-id');
+  if(KB_DND.overId===id&&KB_DND.pos===pos)return;
+  dndClearMarks();
+  KB_DND.overId=id;KB_DND.pos=pos;
+  row.classList.add('drop-'+pos);
+}
+function kbDropMove(dragId,targetId,pos){
+  var drag=docOf(dragId),target=docOf(targetId);
+  if(!drag||!target||drag===target)return;
+  if(isDescendantOf(targetId,dragId)){toast('不能移到自己或它的子级里');return}
+  if(pos==='in'){
+    drag.parent=targetId;
+    var kids=kidsOf(targetId).filter(function(x){return x.id!==dragId});
+    kids.push(drag);
+    kids.forEach(function(x,i){if(x.order!==i){x.order=i;opQueue.push({t:'docs',kind:'up',id:x.id,at:0})}});
+    state.treeFold[targetId]=false;
+    toast('已移入「'+target.title+'」');
+  }else{
+    drag.parent=target.parent||'';
+    var sibs=kidsOf(drag.parent).filter(function(x){return x.id!==dragId});
+    var idx=sibs.indexOf(target);
+    if(idx<0)idx=sibs.length;else if(pos==='after')idx+=1;
+    sibs.splice(idx,0,drag);
+    sibs.forEach(function(x,i){if(x.order!==i){x.order=i;opQueue.push({t:'docs',kind:'up',id:x.id,at:0})}});
+    toast('已调整顺序');
+  }
+  touch(drag);
+  opQueue.push({t:'docs',kind:'up',id:drag.id,at:0});
+  save();queuePush();persistUI();
 }
 function dirColOptions(kw){
   var out=[];
@@ -1546,6 +1601,39 @@ if(docColPanelEl)docColPanelEl.addEventListener('mousedown',function(e){
   if(inp)inp.value=it.getAttribute('data-dir')||'';
   closeDocColPanel();
 });
+(function(){
+  var tree=$('#docTree');if(!tree)return;
+  tree.addEventListener('dragstart',function(e){
+    var row=e.target&&e.target.closest?e.target.closest('.tree-row'):null;if(!row)return;
+    KB_DND.id=row.getAttribute('data-id')||'';
+    row.classList.add('dragging');
+    try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',KB_DND.id)}catch(err){}
+  });
+  tree.addEventListener('dragover',function(e){
+    if(!KB_DND.id)return;
+    var row=e.target&&e.target.closest?e.target.closest('.tree-row'):null;if(!row)return;
+    e.preventDefault();
+    if(e.dataTransfer)e.dataTransfer.dropEffect='move';
+    if(row.getAttribute('data-id')===KB_DND.id){dndClearMarks();return}
+    dndMark(row,dndPosOf(e,row));
+  });
+  tree.addEventListener('dragleave',function(e){
+    if(e.relatedTarget&&e.relatedTarget.nodeType&&tree.contains(e.relatedTarget))return;
+    dndClearMarks();
+  });
+  tree.addEventListener('drop',function(e){
+    var dragId=KB_DND.id,overId=KB_DND.overId,pos=KB_DND.pos;
+    KB_DND.id='';dndClearMarks();
+    if(!dragId||!overId||!pos)return;
+    e.preventDefault();
+    kbDropMove(dragId,overId,pos);
+  });
+  tree.addEventListener('dragend',function(e){
+    var row=e.target&&e.target.closest?e.target.closest('.tree-row'):null;
+    if(row)row.classList.remove('dragging');
+    KB_DND.id='';dndClearMarks();
+  });
+})();
 $('#docSearch').addEventListener('input',function(){state.docSearch=this.value.trim();renderTree()});
 $('#docNewBtn').addEventListener('click',openDocEditor);
 $('#docImportBtn').addEventListener('click',function(){$('#docImportFile').click()});
