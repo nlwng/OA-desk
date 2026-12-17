@@ -299,6 +299,8 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
 #docCommentBar input{flex:1;min-width:0;border:none;outline:none;font-size:13.5px;background:transparent;padding:0}
 #docCommentBar .btn{min-height:34px;padding:6px 16px;border-radius:99px}
 #view-knowledge.presenting .kb-side{display:none}
+.kb-ctxmenu{position:fixed;z-index:90;min-width:150px;box-shadow:0 10px 34px rgba(15,23,42,.2)}
+.kb-ctxmenu button.danger{color:var(--red)}
 #view-knowledge.presenting .kb-top-left,#view-knowledge.presenting .kb-crumb{visibility:hidden}
 </style>
 </head>
@@ -456,7 +458,7 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
             <h2 class="card-title" id="docFormTitle">新建文档</h2>
             <form class="form-row" id="docForm">
               <input class="grow" id="docTitle" placeholder="文档标题（必填）" required type="text">
-              <input id="docCollection" list="collectionList" placeholder="所属文集，如：技术运营" type="text">
+              <input id="docCollection" list="collectionList" placeholder="所属目录（文集），可下拉选择或输入新名称" type="text">
               <datalist id="collectionList"></datalist>
               <button class="btn btn-primary" id="docSubmit" type="submit">保存</button>
               <button class="btn btn-ghost" id="docImgBtn" type="button">🖼 插入图片</button>
@@ -472,6 +474,11 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
         <button class="btn btn-primary" id="docCommentSend" type="button">发送</button>
       </div>
       <input type="file" id="docImportFile" accept=".md,.markdown,.txt,.json" multiple hidden>
+      <div class="kb-menu kb-ctxmenu" id="kbCtxMenu" hidden>
+        <button data-ctx="doc" type="button">📄 新建文档</button>
+        <button data-ctx="dir" type="button">📁 新建目录</button>
+        <button data-ctx="del" type="button" class="danger">🗑 删除</button>
+      </div>
     </section>
 
     <div class="foot-tip">纯本地单文件应用 · 打开即用、断网可用 · 数据自动保存，并通过资料库云端双向同步 · 建议定期导出备份</div>
@@ -520,13 +527,25 @@ var LS='oaDeskDataV1';
 var db=null;
 var state={view:'board',noteFilter:'',editingProject:'',editingTodo:'',docSearch:'',editingDoc:'',viewingDoc:'',docEditor:false,treeFold:{},presenting:false};
 var KB_ME='我';
+var KB_CTX={parent:''};
 function defaults(){return{todos:[],notes:[],projects:[],docs:[],meta:{sampleCleared:false}}}
 function normalize(d){var o=defaults();d=d||{};['todos','notes','projects','docs'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k]});
   o.meta=Object.assign(o.meta,d.meta||{});
   o.todos.forEach(function(t){t.id=t.id||uid();t.due=t.due||today();t.priority=ORD[t.priority]!=null?t.priority:'mid';t.postponed=t.postponed||0;t.updatedAt=t.updatedAt||Date.now();t.createdAt=t.createdAt||Date.now();t.doneAt=t.done?t.doneAt||null:null;t.sample=!!t.sample;t.projectId=t.projectId||'';t.content=(t.content||'').trim()});
   o.notes.forEach(function(n){n.id=n.id||uid();n.tags=Array.isArray(n.tags)?n.tags:[];n.updatedAt=n.updatedAt||Date.now();n.createdAt=n.createdAt||Date.now();n.sample=!!n.sample});
   o.projects.forEach(function(p){p.id=p.id||uid();['name','stage','next','blocker'].forEach(function(k){p[k]=(p[k]||'').trim()});if(!p.name)p.name='未命名项目';p.updatedAt=p.updatedAt||Date.now();p.createdAt=p.createdAt||Date.now();p.sample=!!p.sample});
-  o.docs.forEach(function(d){d.id=d.id||uid();['title','collection','parent','author'].forEach(function(k){d[k]=(d[k]||'').trim()});d.content=d.content||'';d.comments=Array.isArray(d.comments)?d.comments:[];d.followed=!!d.followed;d.updatedAt=d.updatedAt||Date.now();d.createdAt=d.createdAt||Date.now();d.sample=!!d.sample});
+  o.docs.forEach(function(d){d.id=d.id||uid();d.kind=d.kind==='dir'?'dir':'doc';['title','collection','parent','author'].forEach(function(k){d[k]=(d[k]||'').trim()});d.content=d.content||'';d.comments=Array.isArray(d.comments)?d.comments:[];d.followed=!!d.followed;d.updatedAt=d.updatedAt||Date.now();d.createdAt=d.createdAt||Date.now();d.sample=!!d.sample});
+  (function(){var dirs=null;
+    o.docs.forEach(function(d){
+      if(d.kind==='doc'&&d.collection&&!d.parent){
+        if(!dirs){dirs={};o.docs.forEach(function(x){if(x.kind==='dir')dirs[x.title]=x})}
+        var dir=dirs[d.collection];
+        if(!dir){dir={id:uid(),kind:'dir',title:d.collection,parent:'',collection:'',author:'',comments:[],followed:false,content:'',createdAt:d.createdAt,updatedAt:d.updatedAt,sample:d.sample};o.docs.push(dir);dirs[dir.title]=dir}
+        d.parent=dir.id;
+      }
+      if(d.kind==='doc')d.collection='';
+    });
+  })();
   return o}
 function loadDb(){try{var raw=localStorage.getItem(LS);if(!raw)return null;return normalize(JSON.parse(raw))}catch(e){return null}}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(db))}catch(e){toast('本地保存失败：浏览器存储不可用')}}
@@ -552,11 +571,14 @@ function seedSample(){
     {id:'n1',text:'周报自动化：把磁盘检查日志汇总成表格，每周一自动发送。',tags:['自动化','运维'],sample:true,createdAt:now-3600000,updatedAt:now-3600000},
     {id:'n2',text:'产品灵感：给工作台加一个「今日焦点」模式，只看逾期和卡点。',tags:['产品','灵感'],sample:true,createdAt:now-7200000,updatedAt:now-7200000}];
   d.docs=[
-    {id:'k1',title:'文档编制目的',content:'## 1. 编制目的\n\n本文档用于统一 ==开发流程规范==，明确各阶段交付物与责任人，作为团队协作的基准参考。\n\n++新同事请先通读全文再动手++，遇到歧义以本文档为准。\n\n本方案由 [[李大善|补充：需与 Q4 OKR 对齐]] 评审通过后生效。',collection:'技术运营',parent:'',author:'李圆圆',comments:[{user:'高建华',text:'目录结构下周同步更新到共享盘',at:now-7200000}],sample:true,createdAt:now-86400000*3,updatedAt:now-86400000*2},
-    {id:'k2',title:'项目概述',content:'## 项目背景\n\n数据迁移工具覆盖 GPU 集群节点间 VLM 数据分发场景。\n\n- **控制机**：gdsg-gpu-28-16\n- **数据路径**：/data2/vlm/\n- **目标网段**：11.199.100.x\n\n((高建华|补充容量规划数据))',collection:'技术运营',parent:'k1',author:'李圆圆',comments:[],sample:true,createdAt:now-86400000*2,updatedAt:now-86400000},
-    {id:'k3',title:'开发流程规划',content:'# 1 开发计划\n\n## 1.1 概念术语描述\n\n- **裂变传输**：一台控制机将数据并行分发至多台目标节点\n- **兜底策略**：[[李大善|建议补充时序图]] parent 推送失败后，控制机本地直接执行 fpsync\n- **错误码 11**：rsync 文件 IO 错误，多数为目标盘空间不足\n\n## 1.2 里程碑\n\n1. 需求冻结\n2. 联调测试 ==本周内完成==\n3. 上线评审\n\n## 2. 总体设计\n\n```\nfpsync -n 8 /data2/vlm/ remote:/data2/vlm/\n```\n\n> 磁盘使用率 >80% 触发告警日志。((王运维|阈值来源：check_data.yaml))\n\n++本节待架构组会签++',collection:'技术运营',parent:'k1',author:'李圆圆',comments:[{user:'高建华',text:'2.1 节设计图我下午补上',at:now-3600000}],sample:true,createdAt:now-86400000,updatedAt:now},
-    {id:'k4',title:'fpsync 跨网段传输排障',content:'# fpsync 跨网段传输排障\n\n## 常见问题\n\n- **SSH 免密失败**：检查目标机 authorized_keys 与跨网段路由\n- **rsync error code 11**：目标盘空间不足，先 df -h 确认\n\n## 标准流程\n\n```\nfpsync -n 8 /data2/vlm/ remote:/data2/vlm/\n```\n\n> 兜底策略：parent 推送失败后，控制机本地直接执行 fpsync。',collection:'运维手册',parent:'',author:KB_ME,comments:[],sample:true,createdAt:now-86400000,updatedAt:now-86400000},
-    {id:'k5',title:'磁盘检查 Playbook 要点',content:'# 磁盘检查 Playbook 要点\n\n1. 阈值 **大于 80%** 才输出到日志\n2. 只显示错误与异常，过滤 PLAY RECAP\n\n涉及文件：\n\n- check_data.yaml\n- check_dirsize.yaml',collection:'运维手册',parent:'',author:KB_ME,comments:[],sample:true,createdAt:now-86400000*2,updatedAt:now-86400000*2}];
+    {id:'kd1',kind:'dir',title:'技术运营',parent:'',collection:'',author:'',comments:[],followed:false,content:'',createdAt:now-86400000*3,updatedAt:now-86400000*3,sample:true},
+    {id:'kd2',kind:'dir',title:'运维手册',parent:'',collection:'',author:'',comments:[],followed:false,content:'',createdAt:now-86400000*3,updatedAt:now-86400000*3,sample:true},
+    {id:'kd3',kind:'dir',title:'开发管理',parent:'kd1',collection:'',author:'',comments:[],followed:false,content:'',createdAt:now-86400000*2,updatedAt:now-86400000*2,sample:true},
+    {id:'k1',kind:'doc',title:'文档编制目的',content:'## 1. 编制目的\n\n本文档用于统一 ==开发流程规范==，明确各阶段交付物与责任人，作为团队协作的基准参考。\n\n++新同事请先通读全文再动手++，遇到歧义以本文档为准。\n\n本方案由 [[李大善|补充：需与 Q4 OKR 对齐]] 评审通过后生效。',collection:'',parent:'kd1',author:'李圆圆',comments:[{user:'高建华',text:'目录结构下周同步更新到共享盘',at:now-7200000}],sample:true,createdAt:now-86400000*3,updatedAt:now-86400000*2},
+    {id:'k2',kind:'doc',title:'项目概述',content:'## 项目背景\n\n数据迁移工具覆盖 GPU 集群节点间 VLM 数据分发场景。\n\n- **控制机**：gdsg-gpu-28-16\n- **数据路径**：/data2/vlm/\n- **目标网段**：11.199.100.x\n\n((高建华|补充容量规划数据))',collection:'',parent:'k1',author:'李圆圆',comments:[],sample:true,createdAt:now-86400000*2,updatedAt:now-86400000},
+    {id:'k3',kind:'doc',title:'开发流程规划',content:'# 1 开发计划\n\n## 1.1 概念术语描述\n\n- **裂变传输**：一台控制机将数据并行分发至多台目标节点\n- **兜底策略**：[[李大善|建议补充时序图]] parent 推送失败后，控制机本地直接执行 fpsync\n- **错误码 11**：rsync 文件 IO 错误，多数为目标盘空间不足\n\n## 1.2 里程碑\n\n1. 需求冻结\n2. 联调测试 ==本周内完成==\n3. 上线评审\n\n## 2. 总体设计\n\n```\nfpsync -n 8 /data2/vlm/ remote:/data2/vlm/\n```\n\n> 磁盘使用率 >80% 触发告警日志。((王运维|阈值来源：check_data.yaml))\n\n++本节待架构组会签++',collection:'',parent:'kd3',author:'李圆圆',comments:[{user:'高建华',text:'2.1 节设计图我下午补上',at:now-3600000}],sample:true,createdAt:now-86400000,updatedAt:now},
+    {id:'k4',kind:'doc',title:'fpsync 跨网段传输排障',content:'# fpsync 跨网段传输排障\n\n## 常见问题\n\n- **SSH 免密失败**：检查目标机 authorized_keys 与跨网段路由\n- **rsync error code 11**：目标盘空间不足，先 df -h 确认\n\n## 标准流程\n\n```\nfpsync -n 8 /data2/vlm/ remote:/data2/vlm/\n```\n\n> 兜底策略：parent 推送失败后，控制机本地直接执行 fpsync。',collection:'',parent:'kd2',author:KB_ME,comments:[],sample:true,createdAt:now-86400000,updatedAt:now-86400000},
+    {id:'k5',kind:'doc',title:'磁盘检查 Playbook 要点',content:'# 磁盘检查 Playbook 要点\n\n1. 阈值 **大于 80%** 才输出到日志\n2. 只显示错误与异常，过滤 PLAY RECAP\n\n涉及文件：\n\n- check_data.yaml\n- check_dirsize.yaml',collection:'',parent:'kd2',author:KB_ME,comments:[],sample:true,createdAt:now-86400000*2,updatedAt:now-86400000*2}];
   return d;
 }
 
@@ -846,8 +868,11 @@ function docCrumbOf(c){
   return chain;
 }
 function fmtCNDate(ts){var d=new Date(ts);return d.getFullYear()+'年'+pad2(d.getMonth()+1)+'月'+d.getDate()+'日'}
+function cmpNode(a,b){if(a.kind!==b.kind)return a.kind==='dir'?-1:1;return a.title.localeCompare(b.title,'zh')}
+function kidsOf(id){return db.docs.filter(function(x){return x.parent===id}).sort(cmpNode)}
+function dirList(){return db.docs.filter(function(x){return x.kind==='dir'})}
 function treeNode(c,kw,depth){
-  var kids=db.docs.filter(function(x){return x.parent===c.id});
+  var kids=kidsOf(c.id);
   var show=kw?subtreeHit(c,kw):true;
   var fold=state.treeFold[c.id]&&!kw;
   var kidHtml='';
@@ -856,33 +881,25 @@ function treeNode(c,kw,depth){
     if(inner)kidHtml='<div class="tree-children"'+(fold?' hidden':'')+'>'+inner+'</div>';
   }
   if(!show&&!kidHtml)return '';
+  var isDir=c.kind==='dir';
   var arrow=kidHtml?'<span class="tw" data-act="tree-toggle" data-key="'+c.id+'">'+(fold?'▸':'▾')+'</span>':'<span class="tw"></span>';
-  return '<div class="tree-node"><button class="tree-row'+(state.viewingDoc===c.id?' active':'')+'" data-act="open-doc" data-id="'+c.id+'" style="padding-left:'+(Math.min(depth,6)*16)+'px" type="button">'+arrow+'<span class="tt">📄 '+escapeHtml(c.title)+'</span></button>'+kidHtml+'</div>';
+  return '<div class="tree-node"><button class="tree-row'+(state.viewingDoc===c.id?' active':'')+'" data-act="'+(isDir?'dir-click':'open-doc')+'" data-id="'+c.id+'" style="padding-left:'+(Math.min(depth,6)*16)+'px" type="button">'+arrow+'<span class="tt">'+(isDir?'📁 ':'📄 ')+escapeHtml(c.title)+'</span></button>'+kidHtml+'</div>';
 }
 function renderTree(){
   var kw=(state.docSearch||'').toLowerCase();
-  var groups={};
-  db.docs.forEach(function(c){var k=c.collection||'未分类';(groups[k]=groups[k]||[]).push(c)});
-  var names=Object.keys(groups).sort(function(a,b){return a.localeCompare(b,'zh')});
-  var html=names.map(function(g){
-    var arr=groups[g];
-    var top=arr.filter(function(c){return !c.parent||!docOf(c.parent)});
-    var inner=top.map(function(c){return treeNode(c,kw,1)}).join('');
-    if(!inner)return '';
-    var foldG=state.treeFold['col:'+g]&&!kw;
-    return '<button class="tree-row tree-group" data-act="tree-toggle" data-key="col:'+escapeHtml(g)+'" type="button"><span class="tw">'+(foldG?'▸':'▾')+'</span><span class="tt">📁 '+escapeHtml(g)+'</span><b>'+arr.length+'</b></button>'+
-      '<div class="tree-children"'+(foldG?' hidden':'')+'>'+inner+'</div>';
-  }).join('');
-  var el=$('#docTree');if(el)el.innerHTML=safeEscapeHtml(html||emptyBox('还没有文档'));
+  var html=kidsOf('').map(function(c){return treeNode(c,kw,1)}).join('');
+  var el=$('#docTree');if(el)el.innerHTML=safeEscapeHtml(html||emptyBox('在页面树空白处右键，新建目录或文档'));
+  var dl=document.getElementById('collectionList');
+  if(dl)dl.innerHTML=safeEscapeHtml(dirList().map(function(x){return '<option value="'+escapeHtml(x.title)+'">'}).join(''));
 }
 function renderKbTopbar(){
-  var c=docOf(state.viewingDoc),has=!!c,pr=state.presenting;
+  var c=docOf(state.viewingDoc),has=!!c,pr=state.presenting,isDir=has&&c.kind==='dir';
   $('#docSearchBtn').hidden=pr;$('#docHelpBtn').hidden=pr;
-  $('#docEditBtn').hidden=!has||pr;
-  $('#docFollowBtn').hidden=!has||pr;
-  $('#docExportBtn').hidden=!has||pr;
+  $('#docEditBtn').hidden=!has||pr||isDir;
+  $('#docFollowBtn').hidden=!has||pr||isDir;
+  $('#docExportBtn').hidden=!has||pr||isDir;
   $('#docDeleteBtn').hidden=!has||pr;
-  $('#docPresentBtn').hidden=!has;
+  $('#docPresentBtn').hidden=!has||isDir;
   var pb=$('#docPresentBtn');
   pb.innerHTML=pr?'✕ 退出演示':'📽 演示';
   pb.classList.toggle('on',pr);
@@ -906,6 +923,12 @@ function renderDocView(){
   if(state.docEditor){v.hidden=true;return}
   var c=docOf(state.viewingDoc);
   if(!c){v.hidden=false;v.innerHTML=safeEscapeHtml('<div class="doc-page"><div class="hint">从左侧页面树选择一篇文档，或点顶部「＋ 新建」开始写作 ✍️<'+'/div><'+'/div>');return}
+  if(c.kind==='dir'){
+    var n=kidsOf(c.id).length;
+    v.hidden=false;
+    v.innerHTML=safeEscapeHtml('<div class="doc-page"><h1>📁 '+escapeHtml(c.title)+'<'+'/h1><div class="doc-meta">目录 · 包含 '+n+' 个子项<'+'/div><div class="hint">在左侧页面树右键该目录，可新建文档或子目录 📁<'+'/div><'+'/div>');
+    return;
+  }
   var words=(c.content||'').replace(/\s/g,'').length;
   var cmts=c.comments||[];
   var toc=[];
@@ -921,37 +944,39 @@ function renderDocView(){
     '<'+'/div>'+tocHtml+'<'+'/div><'+'/div>');
 }
 function renderKnowledge(){
-  if(!docOf(state.viewingDoc)){
-    var first=db.docs.slice().sort(function(a,b){return a.title.localeCompare(b.title,'zh')})[0];
+  var cur=docOf(state.viewingDoc);
+  if(!cur||cur.kind==='dir'){
+    var first=db.docs.filter(function(x){return x.kind==='doc'}).sort(function(a,b){return a.title.localeCompare(b.title,'zh')})[0];
     state.viewingDoc=first?first.id:'';
   }
   renderTree();renderDocView();
 }
 function addDoc(title,content,collection,parent){
   var now=Date.now();
-  var c={id:uid(),title:title,content:content,collection:collection||'',parent:parent||'',author:KB_ME,comments:[],followed:false,createdAt:now,updatedAt:now,sample:false};
+  var c={id:uid(),kind:'doc',title:title,content:content,collection:collection||'',parent:parent||'',author:KB_ME,comments:[],followed:false,createdAt:now,updatedAt:now,sample:false};
   db.docs.push(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});
   save();queuePush();return c;
 }
 function delDoc(id){
   var c=docOf(id);if(!c)return;
-  if(!confirm('删除文档「'+c.title+'」？其子页面将上移一级。'))return;
+  var isDir=c.kind==='dir';
+  if(!confirm((isDir?'删除目录「':'删除文档「')+c.title+'」？其下内容将上移一级。'))return;
   if(c.rid)opQueue.push({t:'docs',kind:'del',rid:c.rid,at:0});
   db.docs=db.docs.filter(function(x){return x.id!==id});
   db.docs.forEach(function(x){if(x.parent===id){x.parent=c.parent||'';touch(x);opQueue.push({t:'docs',kind:'up',id:x.id,at:0})}});
   if(state.editingDoc===id)cancelEditDoc();
   if(state.viewingDoc===id)state.viewingDoc='';
-  save();queuePush();toast('文档已删除');
+  save();queuePush();toast(isDir?'目录已删除':'文档已删除');
 }
 function viewDoc(id){
-  var c=docOf(id);if(!c)return;
+  var c=docOf(id);if(!c||c.kind==='dir')return;
   if(state.docEditor)cancelEditDoc();
   state.viewingDoc=id;
   renderTree();renderDocView();
   window.scrollTo({top:0});
 }
 function startEditDoc(id){
-  var c=docOf(id);if(!c)return;
+  var c=docOf(id);if(!c||c.kind==='dir')return;
   state.editingDoc=id;state.docEditor=true;state.presenting=false;
   $('#docTitle').value=c.title;$('#docCollection').value=c.collection;$('#docContent').value=c.content;
   $('#docFormTitle').textContent='编辑文档';$('#docSubmit').textContent='保存修改';$('#docCancel').hidden=false;
@@ -1011,6 +1036,42 @@ function pushDocComment(){
   $('#docCommentInput').value='';
   save();queuePush();
 }
+function createDocUnder(pid){
+  var t=prompt('新建文档标题');if(!t||!t.trim())return;
+  var nd=addDoc(t.trim(),'','',pid||'');
+  state.viewingDoc=nd.id;
+  renderTree();renderDocView();
+  toast('文档已创建，可点击「编辑」填写内容');
+}
+function createDirUnder(pid){
+  var t=prompt('新建目录名称');if(!t||!t.trim())return;
+  var now=Date.now();
+  var dir={id:uid(),kind:'dir',title:t.trim(),parent:pid||'',collection:'',author:'',comments:[],followed:false,content:'',createdAt:now,updatedAt:now,sample:false};
+  db.docs.push(dir);opQueue.push({t:'docs',kind:'up',id:dir.id,at:0});
+  state.treeFold[dir.id]=false;
+  save();queuePush();toast('目录已创建 📁');
+}
+document.addEventListener('contextmenu',function(e){
+  var tree=e.target.closest('.kb-tree');
+  var m=$('#kbCtxMenu');
+  if(!tree){if(m)m.hidden=true;return}
+  e.preventDefault();
+  var row=e.target.closest('.tree-row');
+  KB_CTX.parent=row?row.getAttribute('data-id'):'';
+  if(m){
+    m.hidden=false;
+    m.style.left=Math.min(e.clientX,(window.innerWidth||1200)-170)+'px';
+    m.style.top=Math.min(e.clientY,(window.innerHeight||800)-120)+'px';
+  }
+});
+$('#kbCtxMenu').addEventListener('click',function(e){
+  var b=e.target.closest('[data-ctx]');if(!b)return;
+  var act=b.getAttribute('data-ctx'),pid=KB_CTX.parent||'';
+  if(act==='doc')createDocUnder(pid);
+  else if(act==='dir')createDirUnder(pid);
+  else if(act==='del'&&pid)delDoc(pid);
+  this.hidden=true;
+});
 function compressDocImage(file,cb){
   var r=new FileReader();
   r.onload=function(){
@@ -1239,6 +1300,7 @@ function doImport(obj){
 
 /* ================= 事件绑定 ================= */
 document.addEventListener('click',function(e){
+  if(!e.target.closest('#kbCtxMenu')){var cm=$('#kbCtxMenu');if(cm&&!cm.hidden)cm.hidden=true}
   var nav=e.target.closest('[data-view]');
   if(nav){switchView(nav.getAttribute('data-view'));return}
   var act=e.target.closest('[data-act]');
@@ -1254,6 +1316,7 @@ document.addEventListener('click',function(e){
   else if(a==='del-note')delNote(id);
   else if(a==='filter-tag')setTagFilter(act.getAttribute('data-tag'));
   else if(a==='open-doc')viewDoc(id);
+  else if(a==='dir-click'){var dk2=act.getAttribute('data-id');state.treeFold[dk2]=!state.treeFold[dk2];renderTree()}
   else if(a==='toc-go'){e.preventDefault();var te=document.getElementById(act.getAttribute('data-id'));if(te)te.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='tree-toggle'){var tk=act.getAttribute('data-key');state.treeFold[tk]=!state.treeFold[tk];renderTree()}
   else if(a==='doc-delete'){if(state.viewingDoc)delDoc(state.viewingDoc)}
@@ -1305,11 +1368,22 @@ $('#docForm').addEventListener('submit',function(e){
   var content=$('#docContent').value;
   var collection=$('#docCollection').value.trim();
   var btn=$('#docSubmit');btn.disabled=true;setTimeout(function(){btn.disabled=false},400);
+  var parentPid='';
+  if(collection){
+    var ddir=db.docs.find(function(x){return x.kind==='dir'&&x.title===collection});
+    if(ddir)parentPid=ddir.id;
+    else{
+      var now0=Date.now();
+      var ndir={id:uid(),kind:'dir',title:collection,parent:'',collection:'',author:'',comments:[],followed:false,content:'',createdAt:now0,updatedAt:now0,sample:false};
+      db.docs.push(ndir);opQueue.push({t:'docs',kind:'up',id:ndir.id,at:0});
+      parentPid=ndir.id;
+    }
+  }
   if(state.editingDoc){
     var c=docOf(state.editingDoc);
-    if(c){c.title=title;c.content=content;c.collection=collection;c.author=KB_ME;touch(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});toast('文档已更新')}
+    if(c){c.title=title;c.content=content;c.collection='';if(parentPid)c.parent=parentPid;c.author=KB_ME;touch(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});toast('文档已更新')}
   }else{
-    addDoc(title,content,collection);
+    addDoc(title,content,'',parentPid);
     toast('已保存文档 📝');
   }
   cancelEditDoc();save();queuePush();
