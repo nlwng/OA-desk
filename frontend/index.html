@@ -439,14 +439,9 @@ button.sum-row{cursor:pointer;font-family:inherit;text-align:left}
           <button class="kb-icon" id="docHelpBtn" type="button" title="语法帮助">?</button>
           <button class="kb-chipbtn" id="docEditBtn" type="button" hidden>✏️ 编辑<i>10人在线</i></button>
           <button class="kb-chipbtn" id="docPresentBtn" type="button" hidden>📽 演示</button>
+          <button class="kb-chipbtn" id="docExportBtn" type="button" hidden>⬇ 导出</button>
           <button class="kb-chipbtn kb-danger" id="docDeleteBtn" type="button" hidden>🗑 删除文档</button>
           <button class="kb-chipbtn" id="docFollowBtn" type="button" hidden>☆ 未关注</button>
-          <div class="kb-morewrap">
-            <button class="kb-icon" id="docMoreBtn" type="button" hidden title="更多操作">⋯</button>
-            <div class="kb-menu" id="docMoreMenu" hidden>
-              <button data-act="doc-export" type="button">⬇ 导出 Markdown</button>
-            </div>
-          </div>
         </div>
       </div>
       <div class="kb-layout">
@@ -885,9 +880,8 @@ function renderKbTopbar(){
   $('#docSearchBtn').hidden=pr;$('#docHelpBtn').hidden=pr;
   $('#docEditBtn').hidden=!has||pr;
   $('#docFollowBtn').hidden=!has||pr;
+  $('#docExportBtn').hidden=!has||pr;
   $('#docDeleteBtn').hidden=!has||pr;
-  $('#docMoreBtn').hidden=!has||pr;
-  $('#docMoreMenu').hidden=true;
   $('#docPresentBtn').hidden=!has;
   var pb=$('#docPresentBtn');
   pb.innerHTML=pr?'✕ 退出演示':'📽 演示';
@@ -1245,7 +1239,6 @@ function doImport(obj){
 
 /* ================= 事件绑定 ================= */
 document.addEventListener('click',function(e){
-  if(!e.target.closest('.kb-morewrap')){var mm=$('#docMoreMenu');if(mm&&!mm.hidden)mm.hidden=true}
   var nav=e.target.closest('[data-view]');
   if(nav){switchView(nav.getAttribute('data-view'));return}
   var act=e.target.closest('[data-act]');
@@ -1263,7 +1256,6 @@ document.addEventListener('click',function(e){
   else if(a==='open-doc')viewDoc(id);
   else if(a==='toc-go'){e.preventDefault();var te=document.getElementById(act.getAttribute('data-id'));if(te)te.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='tree-toggle'){var tk=act.getAttribute('data-key');state.treeFold[tk]=!state.treeFold[tk];renderTree()}
-  else if(a==='doc-export'){exportDocMd()}
   else if(a==='doc-delete'){if(state.viewingDoc)delDoc(state.viewingDoc)}
   else if(a==='edit-project')startEditProject(id);
   else if(a==='del-project')delProject(id);
@@ -1339,10 +1331,7 @@ $('#docFollowBtn').addEventListener('click',function(){
   c.followed=!c.followed;touch(c);opQueue.push({t:'docs',kind:'up',id:c.id,at:0});
   save();queuePush();
 });
-$('#docMoreBtn').addEventListener('click',function(e){
-  e.stopPropagation();
-  var m=$('#docMoreMenu');m.hidden=!m.hidden;
-});
+$('#docExportBtn').addEventListener('click',exportDocMd);
 $('#docDeleteBtn').addEventListener('click',function(){if(state.viewingDoc)delDoc(state.viewingDoc)});
 $('#docCommentSend').addEventListener('click',pushDocComment);
 $('#docCommentInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pushDocComment()}});
